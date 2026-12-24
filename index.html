@@ -276,6 +276,16 @@ textarea:focus{outline:none;border-color:var(--purple);background:#fff}
     </div>
     <p class="codehint">你的答案已上锁、只留在这台设备；把小丁发来的分享码粘在这里，就在你这边把两份合并、生成分身聊天。也可以直接点开小丁发来的链接。</p>
   </details>
+  <details class="codeentry" id="entryMe">
+    <summary>我是小贺 · 换过链接 / 换过设备？恢复或备份我这份答案 →</summary>
+    <div class="cbody">
+      <input id="meCodeInput" placeholder="粘贴「小贺答案备份码」v1 开头">
+      <button class="btn sm" id="meCodeGo">恢复我的答案</button>
+      <button class="btn ghost sm" id="meCodeExport">导出我的答案备份码</button>
+    </div>
+    <div class="linkbox" id="meOutBox" style="display:none"><input id="meOutCode" readonly><button class="btn ghost sm" id="meOutCopy">复制备份码</button></div>
+    <p class="codehint">备份码只含小贺自己的答案、上锁不外发；存到微信收藏，以后不管换链接还是换设备，粘一次就全回来。</p>
+  </details>
   <details class="codeentry" id="entryRelay">
     <summary>收到 TA 发来的「共编接力码」？在这里载入同一天，一起补一句 / 调解 →</summary>
     <div class="cbody">
@@ -848,6 +858,19 @@ function hashParam(name) {
 }
 var pendingRelay = null;
 function initFromHash() {
+  var me = hashParam('me');
+  if (me) {
+    var _m = dec(me);
+    if (_m && typeof _m === 'object' && !(_m instanceof Array)) {
+      state.A = _m;
+      state.mode = 'local';
+      state.who = 'A';
+      state.phase = 'collect';
+      save();
+      try { history.replaceState(null, '', baseURL()); } catch (e) {}
+      return;
+    }
+  }
   var c = hashParam('c');
   if(c){
     if(decRelay(c)){ pendingRelay = c; return; }
@@ -1785,6 +1808,35 @@ document.getElementById('dingCodeGo').onclick = function () {
   showBanner();
   renderAdopt();
   showPhase('adopt');
+};
+function importMe(code) {
+  var o = dec(code);
+  if (!o || typeof o !== 'object' || o instanceof Array) {
+    alert('备份码不对，请复制完整的一串 v1 开头备份码～');
+    return false;
+  }
+  state.A = o;
+  state.mode = 'local';
+  state.who = 'A';
+  state.phase = 'collect';
+  save();
+  showBanner();
+  render();
+  document.getElementById('entryMe').open = false;
+  return true;
+}
+function exportMe() {
+  var code = enc(state.A);
+  document.getElementById('meOutCode').value = code;
+  document.getElementById('meOutBox').style.display = '';
+}
+document.getElementById('meCodeGo').onclick = function () {
+  var v = document.getElementById('meCodeInput').value.trim();
+  if (importMe(v)) document.getElementById('meCodeInput').value = '';
+};
+document.getElementById('meCodeExport').onclick = exportMe;
+document.getElementById('meOutCopy').onclick = function () {
+  copyField(document.getElementById('meOutCode'), document.getElementById('meOutCopy'), '备份码');
 };
 document.getElementById('resetBtn').onclick = function () {
   if (!confirm('清空答案与聊天记录，重新采集？')) return;
