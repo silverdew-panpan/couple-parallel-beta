@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小贺 && 小丁 · 从问答到平行时空</title>
+<style>
+:root{
+  --bg:#FCFAF8; --card:#FFFFFF; --pink:#B56576; --pink-d:#9A4F60; --pink-l:#FBF1F2;
+  --purple:#8E7BB5; --purple-l:#F3F0F9; --ink:#2F2A2B; --muted:#6E6468; --line:#EDE5E3;
+  --ok:#3F7D69; --ok-l:#EDF5F1; --warn:#C4833B; --warn-l:#FBF3E8; --radius:12px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+  font-size:14px;line-height:1.7;-webkit-font-smoothing:antialiased}
+.wrap{max-width:820px;margin:0 auto;padding:0 20px 150px}
+header{padding:40px 0 22px;border-bottom:1px solid var(--line)}
+.kicker{font-size:12px;letter-spacing:2px;color:var(--pink);font-weight:600}
+h1{font-size:26px;margin:10px 0 10px;font-weight:700;letter-spacing:-.4px}
+.lead{color:var(--muted);font-size:14px;margin:0;max-width:720px}
+.note{margin-top:14px;font-size:12.5px;background:var(--pink-l);border-left:3px solid var(--pink);
+  padding:10px 14px;border-radius:0 8px 8px 0;color:var(--pink-d)}
+.steps{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.step{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:5px 13px;background:#fff}
+.step.on{background:var(--pink);border-color:var(--pink);color:#fff;font-weight:600}
+.step.done{background:var(--ok-l);border-color:#CBE3D8;color:var(--ok)}
+
+.banner{display:none;margin-top:16px;background:var(--purple-l);border:1px solid #E2DAF0;
+  border-radius:var(--radius);padding:14px 18px;color:var(--purple);font-size:13.5px}
+.banner.on{display:block}
+.banner b{color:#6D5A96}
+
+details.codeentry{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:12.5px}
+details.codeentry summary{cursor:pointer;color:var(--pink-d);font-weight:600}
+details.codeentry .cbody{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+details.codeentry input{flex:1;min-width:180px;border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:12px;color:var(--ink)}
+details.codeentry .codehint{color:var(--muted);font-size:11.5px;margin:8px 0 0}
+
+.bar{position:sticky;top:0;z-index:12;background:rgba(252,250,248,.95);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);padding:12px 0;margin:18px -20px 8px}
+.bar-in{max-width:820px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.who{flex:1;min-width:220px;display:flex;gap:8px}
+.wbtn{flex:1;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px;
+  cursor:pointer;text-align:left;font-size:13px;color:var(--muted)}
+.wbtn.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.wbtn.b.on{background:var(--purple);border-color:var(--purple)}
+.wbtn .wt{font-weight:700;display:block;font-size:13.5px}
+.wbtn .wp{font-size:11px;opacity:.85}
+.wbtn.locked{opacity:.7;cursor:default}
+.prog{flex:none;font-size:12px;color:var(--muted);min-width:130px;text-align:right}
+.prog b{color:var(--pink-d);font-size:14px}
+.pbar{height:4px;background:#F0E9E6;border-radius:99px;overflow:hidden;margin-top:4px}
+.pbar i{display:block;height:100%;background:var(--pink);width:0;transition:width .25s}
+
+.grp{margin-top:28px}
+.grp-h{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
+.grp-n{font-size:11px;font-weight:700;color:var(--pink);letter-spacing:1px}
+.grp-h h2{font-size:17px;margin:0;font-weight:700}
+.grp-d{font-size:12.5px;color:var(--muted);margin:0 0 14px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:10px}
+.q-t{font-weight:600;font-size:14px;margin-bottom:11px}
+.q-t .qn{color:var(--pink);font-size:12px;font-weight:700;margin-right:8px}
+.q-tag{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin-left:6px;font-weight:400}
+.q-tag.open{color:var(--purple);border-color:#DCD3EC;background:var(--purple-l)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:600px){.opts{grid-template-columns:1fr}}
+.opt{border:1px solid var(--line);border-radius:9px;padding:9px 13px;cursor:pointer;
+  font-size:13px;color:var(--ink);background:#FDFBF9;display:flex;align-items:center;gap:9px;transition:.12s}
+.opt:hover{border-color:#E6C3CB;background:var(--pink-l)}
+.opt .dot{width:15px;height:15px;border-radius:50%;border:1.5px solid #D6CBC7;flex:none}
+.opt.multi .dot{border-radius:4px}
+.opt.sel{background:var(--pink-l);border-color:var(--pink);color:var(--pink-d);font-weight:600}
+.opt.sel .dot{border-color:var(--pink);background:var(--pink)}
+textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px 12px;
+  font-family:inherit;font-size:13px;color:var(--ink);background:#FDFBF9;resize:vertical;min-height:66px;line-height:1.6}
+textarea:focus{outline:none;border-color:var(--purple);background:#fff}
+.ta-hint{font-size:11px;color:var(--muted);margin-top:5px}
+
+.dock{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);
+  padding:11px 20px;z-index:20;box-shadow:0 -4px 20px rgba(0,0,0,.03)}
+.dock-in{max-width:820px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dock .info{font-size:12.5px;color:var(--muted)}
+.btn{border:none;background:var(--pink);color:#fff;border-radius:9px;padding:10px 18px;
+  font-size:13.5px;font-weight:600;cursor:pointer;transition:.12s}
+.btn:hover{background:var(--pink-d)}
+.btn.purple{background:var(--purple)}
+.btn.purple:hover{background:#7A669F}
+.btn.ghost{background:#fff;color:var(--pink-d);border:1px solid #E6C3CB}
+.btn.ghost:hover{background:var(--pink-l)}
+.btn.sm{padding:7px 13px;font-size:12.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+.linkcard{background:var(--ok-l);border:1px solid #CBE3D8;border-radius:var(--radius);
+  padding:18px 20px;margin-top:20px;display:none}
+.linkcard.on{display:block}
+.lockcard{display:none;margin-top:14px;background:#F3EFFA;border:1px solid #DFD5EF;border-radius:var(--radius);
+  padding:14px 16px}
+.lockcard.on{display:block}
+.lockcard h3{margin:0 0 6px;font-size:15px;color:#6D5A96}
+.lockcard p{margin:0;font-size:12.5px;color:#5C4E7A;line-height:1.65}
+.linkcard h3{margin:0 0 6px;font-size:15px;color:var(--ok)}
+.linkcard p{margin:0 0 10px;font-size:12.5px;color:#4E6B5F}
+.linkbox{display:flex;gap:8px;margin-bottom:8px}
+.linkbox input{flex:1;border:1px solid #CBE3D8;border-radius:8px;padding:9px 11px;
+  font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:var(--ink);background:#fff;min-width:0}
+.linkcard .small{font-size:11.5px;color:#5E7A6E;margin:6px 0 0}
+
+/* adopt */
+.adopt{display:none}
+.adopt.on{display:block}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin-top:18px}
+.sec h2{font-size:16px;margin:0 0 4px;font-weight:700}
+.sec .sd{font-size:12.5px;color:var(--muted);margin:0 0 14px}
+.pcard{border:1px solid var(--line);border-radius:10px;padding:15px 17px;margin-bottom:12px;background:#FDFBF9}
+.pcard .ph{font-weight:700;font-size:14px;color:var(--pink-d);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.pcard.b .ph{color:var(--purple)}
+.pcard .ph i{width:10px;height:10px;border-radius:50%;background:var(--pink);display:inline-block}
+.pcard.b .ph i{background:var(--purple)}
+.kv{font-size:12.5px;color:var(--muted);margin:4px 0}
+.kv b{color:var(--ink);font-weight:600}
+.quote{font-size:12.5px;color:var(--ink);background:#fff;border-left:3px solid var(--purple);
+  padding:7px 12px;border-radius:0 8px 8px 0;margin:6px 0;line-height:1.6}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tag{font-size:11.5px;background:var(--pink-l);color:var(--pink-d);border-radius:99px;padding:3px 10px}
+.tag.b{background:var(--purple-l);color:var(--purple)}
+
+/* chat */
+.stage{display:none}
+.stage.on{display:block}
+.daynum{font-size:15px;font-weight:700}
+.daynum span{color:var(--muted);font-size:12px;font-weight:400;margin-left:8px}
+.dayops{display:flex;gap:8px;flex-wrap:wrap}
+.ctx{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 20px;margin-top:16px}
+.ctx-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.ctx-row:last-child{margin-bottom:0}
+.ctx-l{font-size:12px;color:var(--muted);min-width:64px;padding-top:5px}
+.st-group{display:flex;gap:6px;flex-wrap:wrap}
+.st-chip{border:1px solid var(--line);background:#FDFBF9;border-radius:8px;padding:5px 11px;
+  font-size:12px;color:var(--muted);cursor:pointer;transition:.12s}
+.st-chip.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.st-chip.b.on{background:var(--purple);border-color:var(--purple)}
+.evtxt{font-size:13px;color:var(--ink);flex:1;min-width:160px}
+.evtxt b{color:var(--pink-d)}
+.evtxt .esub{color:var(--muted);font-size:12px}
+.chat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:16px}
+.chat-h{text-align:center;font-size:11.5px;color:var(--muted);margin-bottom:16px}
+.msg{display:flex;gap:9px;margin-bottom:13px;align-items:flex-start}
+.msg.me{flex-direction:row-reverse}
+.av{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:#fff;background:var(--pink);margin-top:2px}
+.msg.me .av{background:var(--purple)}
+.bub{max-width:76%;display:flex;flex-direction:column}
+.msg.me .bub{align-items:flex-end}
+.mname{font-size:10.5px;color:var(--muted);margin-bottom:3px;padding:0 3px}
+.bt{background:#F7F2F0;border-radius:10px 10px 10px 3px;padding:8px 12px;font-size:13.5px;line-height:1.65;white-space:pre-wrap}
+.msg.me .bt{background:var(--purple-l);border-radius:10px 10px 3px 10px}
+.btime{font-size:10px;color:#A99FA2;margin-top:3px;padding:0 3px}
+.sys{text-align:center;font-size:11.5px;color:var(--warn);background:var(--warn-l);border-radius:99px;padding:5px 14px;margin:12px auto;width:fit-content}
+.mediate{background:var(--warn-l);border:1px solid #F0DCBE;border-radius:var(--radius);padding:16px 20px;margin-top:14px;display:none}
+.mediate.on{display:block}
+.mediate h3{font-size:14px;margin:0 0 4px;color:var(--warn)}
+.mediate p{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+.mbtns{display:flex;gap:9px;flex-wrap:wrap}
+.mbtn{border:1px solid #E8C99B;background:#fff;color:var(--warn);border-radius:9px;padding:8px 15px;font-size:12.5px;cursor:pointer;font-weight:600}
+.mbtn:hover{background:#FFF8EC}
+.hist{margin-top:20px}
+.hist-h{font-size:12px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between}
+.hist-list{display:flex;gap:7px;flex-wrap:wrap}
+.hbtn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font-size:12px;color:var(--muted);cursor:pointer}
+.hbtn.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.foot{margin-top:26px;font-size:11.5px;color:var(--muted);line-height:1.7}
+
+/* 时刻流 / 平行实况 */
+.sched{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 20px;margin-top:16px}
+.sched-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.sched-h h3{font-size:14px;margin:0}
+.sched-h .sd{font-size:12px;color:var(--muted);margin:2px 0 0}
+.sched-ops{display:flex;gap:6px;flex-wrap:wrap}
+.sched-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:600px){.sched-grid{grid-template-columns:1fr}}
+.sched-col{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#FDFBF9}
+.sched-col.b{border-color:#E2DAF0;background:#FBF9FE}
+.sched-col .cn{font-weight:700;font-size:12.5px;color:var(--pink-d);margin-bottom:8px}
+.sched-col.b .cn{color:var(--purple)}
+.srow{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.srow .st{font-size:11px;color:var(--muted);width:44px;flex:none;font-variant-numeric:tabular-nums}
+.srow select{flex:1;min-width:0;border:1px solid var(--line);border-radius:7px;padding:5px 7px;font-size:12px;color:var(--ink);background:#fff;font-family:inherit}
+.sched-foot{margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sched-foot .small{font-size:11.5px;color:var(--muted)}
+
+.hero{background:linear-gradient(180deg,#FFF 0,#FDF8F8 100%);border:1px solid #EAD9DC;border-radius:var(--radius);padding:16px 20px;margin-top:16px}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.hero-mt{font-size:13px;font-weight:700;color:var(--pink-d)}
+.hero-mt .clock{font-variant-numeric:tabular-nums;background:var(--pink);color:#fff;border-radius:6px;padding:1px 7px;margin-right:8px;font-size:12px}
+.hero-nav{display:flex;gap:6px}
+.hero-duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:600px){.hero-duo{gap:8px}}
+.duo{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff}
+.duo.b{border-color:#E2DAF0;background:#FBF9FE}
+.duo .dn{font-size:11px;font-weight:700;color:var(--pink-d);display:flex;align-items:center;gap:6px}
+.duo.b .dn{color:var(--purple)}
+.duo .dn i{width:8px;height:8px;border-radius:50%;background:var(--pink);display:inline-block}
+.duo.b .dn i{background:var(--purple)}
+.duo .act{font-size:15px;font-weight:700;margin:5px 0 2px}
+.duo .par{font-size:12px;color:var(--muted)}
+.duo .where{font-size:11px;color:#A99FA2;margin-top:4px}
+.hero-strip{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px}
+.mslot{border:1px solid var(--line);background:#fff;border-radius:99px;padding:3px 9px;font-size:11px;color:var(--muted);cursor:pointer}
+.mslot.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.mslot.haschat::after{content:'·';font-weight:700;margin-left:2px}
+
+.tl{margin-top:18px}
+.tl-h{font-size:12px;color:var(--muted);margin-bottom:10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.moment{position:relative;border-left:2px solid var(--line);padding:0 0 18px 18px;margin-left:8px}
+.moment:last-child{padding-bottom:0}
+.moment .dot{position:absolute;left:-7px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--line)}
+.moment.now .dot{background:var(--pink);border-color:var(--pink)}
+.moment.act .dot{border-color:var(--pink)}
+.mh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.mh .mt{font-size:12px;font-weight:700;color:var(--pink-d);font-variant-numeric:tabular-nums}
+.mh .mn{font-size:12px;color:var(--muted)}
+.mh .mnow{font-size:10px;background:var(--pink-l);color:var(--pink-d);border-radius:99px;padding:1px 7px}
+.mduo{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.mchip{font-size:11.5px;background:#F7F2F0;border-radius:8px;padding:4px 9px;color:var(--ink)}
+.mchip.b{background:var(--purple-l)}
+.mchip em{font-style:normal;color:var(--muted);font-size:10.5px;margin-left:4px}
+.mchat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.mchat .mpara{font-size:10.5px;color:var(--muted);text-align:center;margin-bottom:8px}
+.mchat .msg{margin-bottom:9px}
+.mchat .msg:last-child{margin-bottom:0}
+.moment .mediate{margin-top:8px}
+.mempty{font-size:11.5px;color:#B6ACAE;text-align:center;padding:2px 0}
+
+/* 共编接力 + 视角插入 */
+.relay{background:#F4F0FA;border:1px solid #E2DAF0;border-radius:var(--radius);padding:16px 20px;margin-top:16px}
+.relay-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.relay-h h3{font-size:14px;margin:0;color:#6D5A96}
+.relay-h .sd{font-size:12px;color:#6C5F84;margin:3px 0 0;max-width:600px}
+.relay-box{display:none;margin-top:12px}
+.relay-box.on{display:block}
+.relay-box .small{font-size:11.5px;color:#6C5F84;margin:6px 0 0}
+.relay-box .small b{color:#6D5A96}
+.relay-box .linkbox input{border-color:#DCD3EC}
+
+.insbar{background:var(--card);border:1px solid #EAD9DC;border-radius:var(--radius);padding:14px 18px;margin-top:14px}
+.ins-h{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:10px}
+.ins-h span{font-size:11px;color:var(--muted);font-weight:400;margin-left:8px}
+.ins-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ins-view{display:flex;gap:5px;flex:none}
+.ivbtn{border:1px solid var(--line);background:#FDFBF9;border-radius:8px;padding:7px 11px;font-size:12px;color:var(--muted);cursor:pointer}
+.ivbtn.on{background:var(--pink);border-color:var(--pink);color:#fff;font-weight:600}
+.ivbtn[data-v="B"].on{background:var(--purple);border-color:var(--purple)}
+.ins-row input{flex:1;min-width:160px;border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:13px;color:var(--ink);font-family:inherit;background:#FDFBF9}
+.ins-row input:focus{outline:none;border-color:var(--purple);background:#fff}
+.insTag{font-size:10px;color:#8E7BB5;background:var(--purple-l);border-radius:99px;padding:1px 7px;margin-top:3px;display:inline-block}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">小贺 &amp;&amp; 小丁 · 内测玩法</div>
+  <h1>先认识你俩，再看两个分身过日子</h1>
+  <p class="lead">先各自回答一些关于自己、关于对方、关于你俩的问题；把两份答案合起来，捏出两个「你俩的复制品」，再看他们在平行时空里，照着真实的性格、习惯和小矛盾，一天天自然聊下去。</p>
+  <div class="note">内测原型：聊天由「你俩的真实答案 + 组合剧本」驱动，用来验证玩法和含蓄的调性，<b>不评价、不预测真人关系，也不给契合度或结局判定</b>。正式版才会接入大模型做真正自由对话。</div>
+  <div class="steps">
+    <span class="step on" id="st1">① 双人问答采集</span>
+    <span class="step" id="st2">② 采纳成档案</span>
+    <span class="step" id="st3">③ 看分身聊天</span>
+  </div>
+  <details class="codeentry" id="entryHe">
+    <summary>我是小贺 · 小丁填完发来分享码，在这里补进来生成聊天 →</summary>
+    <div class="cbody">
+      <input id="dingCodeInput" placeholder="粘贴小丁发来的 v1 开头分享码">
+      <button class="btn sm" id="dingCodeGo">补进小丁的答案</button>
+    </div>
+    <p class="codehint">你的答案已上锁、只留在这台设备；把小丁发来的分享码粘在这里，就在你这边把两份合并、生成分身聊天。也可以直接点开小丁发来的链接。</p>
+  </details>
+  <details class="codeentry" id="entryRelay">
+    <summary>收到 TA 发来的「共编接力码」？在这里载入同一天，一起补一句 / 调解 →</summary>
+    <div class="cbody">
+      <input id="relayIn" placeholder="粘贴 v2 开头接力码">
+      <button class="btn sm" id="relayInGo">载入并共编</button>
+    </div>
+    <p class="codehint">载入后你会看到和 TA 一模一样的那一天，默认切到对方分身视角，可以补一句或调解，再生成接力码发回去。不用先填问卷也能共编。</p>
+  </details>
+  <details class="codeentry" id="entryDing">
+    <summary>我是小丁 · 单独填我这份，填完生成发给小贺的分享码 →</summary>
+    <div class="cbody">
+      <button class="btn ghost sm" id="startSoloB">开始单独填写「小丁」这份</button>
+    </div>
+    <p class="codehint">你只需填自己 41 题，填完点底部按钮生成一串只属于你的分享码，发微信给小贺即可；你不用、也看不到小贺的答案。</p>
+  </details>
+</header>
+
+<div class="banner" id="banner"></div>
+
+<!-- 阶段1：问卷 -->
+<div id="collect">
+  <div class="bar"><div class="bar-in">
+    <div class="who">
+      <button class="wbtn on" data-who="A"><span class="wt">小贺</span><span class="wp" id="progA">0 / 41 题</span></button>
+      <button class="wbtn b" data-who="B"><span class="wt">小丁</span><span class="wp" id="progB">0 / 41 题</span></button>
+    </div>
+    <div class="prog"><span>本份完成度 <b id="pct">0%</b></span><div class="pbar"><i id="pfill"></i></div></div>
+  </div></div>
+  <div id="questions"></div>
+  <div class="lockcard" id="lockcard">
+    <h3 id="lockTitle">🔒 小贺的答案已上锁</h3>
+    <p id="lockDesc">这份答案只保存在你这台设备的浏览器里，<b>不会生成链接或分享码发给小丁</b>。等小丁单独填完、把他的分享码发给你，在页面顶部「我是小贺」处粘贴，就能在你这边合并生成两个分身的聊天记录。</p>
+  </div>
+  <div class="linkcard" id="linkcard">
+    <h3 id="lcTitle"></h3>
+    <p id="lcDesc"></p>
+    <div class="linkbox"><input id="lcInput" readonly><button class="btn sm" id="lcCopy">复制链接</button></div>
+    <div class="linkbox"><input id="lcCode" readonly><button class="btn ghost sm" id="lcCodeCopy">复制分享码</button></div>
+    <p class="small" id="lcTip"></p>
+  </div>
+  <div class="dock"><div class="dock-in">
+    <div class="info" id="dockInfo"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn ghost" id="clearBtn">清空重填</button>
+      <button class="btn ghost" id="goBtn">采纳我俩的信息 →</button>
+      <button class="btn" id="shareBtn">生成发给小丁的链接 / 分享码 →</button>
+    </div>
+  </div></div>
+</div>
+
+<!-- 阶段2：采纳档案 -->
+<div class="adopt" id="adopt">
+  <div class="bar"><div class="bar-in"><div class="daynum">已采纳你俩的答案 <span>这就是两个分身的底色</span></div>
+    <div class="dayops"><button class="btn ghost sm" id="backCollect">回去改答案</button><button class="btn" id="toChat">生成聊天记录 →</button></div>
+  </div></div>
+  <div class="sec"><h2>两个分身的设定卡</h2><p class="sd">下面每一条，都来自你俩亲手填的答案——这也是聊天会「像你俩」的原因。</p>
+    <div id="adoptCards"></div>
+  </div>
+  <div class="sec"><h2>从你俩答案里长出来的素材</h2><p class="sd">聊天里的事、闹的别扭、说的话，会优先从这里取，而不是随机乱编。</p>
+    <div id="adoptMat"></div>
+  </div>
+  <div class="linkcard" id="backLink">
+    <h3>把结果回传给小贺</h3>
+    <p>小贺那边还看不到这份档案。把下面链接或分享码发回去，TA 点开就能看到同一份设定和聊天记录。</p>
+    <div class="linkbox"><input id="blInput" readonly><button class="btn sm" id="blCopy">复制链接</button></div>
+    <div class="linkbox"><input id="blCode" readonly><button class="btn ghost sm" id="blCodeCopy">复制分享码</button></div>
+  </div>
+  <div class="center" style="text-align:center;margin-top:20px"><button class="btn purple" id="toChat2">进入平行时空，看他们的聊天 →</button></div>
+</div>
+
+<!-- 阶段3：聊天 -->
+<div class="stage" id="stage">
+  <div class="bar"><div class="bar-in">
+    <div class="daynum" id="dayNum">第 1 天 <span>此刻的平行实况</span></div>
+    <div class="dayops">
+      <button class="btn ghost sm" id="backAdopt">看设定卡</button>
+      <button class="btn ghost sm" id="replayBtn">重演今天</button>
+      <button class="btn sm" id="nextBtn">过一天 →</button>
+    </div>
+  </div></div>
+
+  <div class="relay" id="relay">
+    <div class="relay-h">
+      <div><h3>共编接力 · 和 TA 一起编这一天</h3><p class="sd">你以某个分身视角补一句、或调解一下，生成接力码发给 TA；TA 打开看到同一份，再用自己分身视角补一句回传。串行接力，不用同时在线，也不用填问卷。</p></div>
+      <button class="btn sm" id="relayGen">生成接力码发给 TA →</button>
+    </div>
+    <div class="relay-box" id="relayBox">
+      <div class="linkbox"><input id="relayLink" readonly><button class="btn sm" id="relayLinkCopy">复制链接</button></div>
+      <div class="linkbox"><input id="relayCode" readonly><button class="btn ghost sm" id="relayCodeCopy">复制接力码</button></div>
+      <p class="small">接力码只含这一天的聊天与日程，<b>不含 41 题原始答案</b>；微信发这串码最稳妥，发链接也行。</p>
+    </div>
+  </div>
+
+  <div class="sched" id="sched">
+    <div class="sched-h">
+      <div><h3>今天他俩在干啥</h3><p class="sd">把真实作息填给分身，小人会按同一时刻各自做事、凑空聊天</p></div>
+      <div class="sched-ops">
+        <button class="btn ghost sm" id="schedWork">典型工作日</button>
+        <button class="btn ghost sm" id="schedWeekend">周末</button>
+        <button class="btn ghost sm" id="schedRand">换一天</button>
+      </div>
+    </div>
+    <div class="sched-grid">
+      <div class="sched-col"><div class="cn">小贺今天</div><div id="schedA"></div></div>
+      <div class="sched-col b"><div class="cn">小丁今天</div><div id="schedB"></div></div>
+    </div>
+    <div class="sched-foot">
+      <button class="btn sm" id="schedApply">按这份日程重演今天 →</button>
+      <span class="small">改完点一下重演，聊天和时间轴会跟着变</span>
+    </div>
+  </div>
+
+  <div class="hero" id="hero">
+    <div class="hero-top">
+      <div class="hero-mt" id="heroMt"></div>
+      <div class="hero-nav">
+        <button class="btn ghost sm" id="nowBtn">回到现在</button>
+        <button class="btn ghost sm" id="mPrev">← 上一刻</button>
+        <button class="btn ghost sm" id="mNext">下一刻 →</button>
+      </div>
+    </div>
+    <div class="hero-duo" id="heroDuo"></div>
+    <div class="hero-strip" id="heroStrip"></div>
+  </div>
+
+  <div class="insbar" id="insbar">
+    <div class="ins-h">站在分身视角，替这一刻补一句 <span>共编接力 · 不评判真人</span></div>
+    <div class="ins-row">
+      <div class="ins-view">
+        <button class="ivbtn on" data-v="A">小贺视角</button>
+        <button class="ivbtn" data-v="B">小丁视角</button>
+      </div>
+      <input id="insInput" placeholder="写给 TA 的一句话…">
+      <button class="btn sm" id="insGo">插入这一刻</button>
+    </div>
+  </div>
+
+  <div class="tl">
+    <div class="tl-h"><span>一天的时刻 · 同一时刻他俩在干嘛、聊了什么</span><span id="tlCount"></span></div>
+    <div id="tlBody"></div>
+  </div>
+
+  <div class="hist">
+    <div class="hist-h"><span>往日记录（点某天回看）</span><span id="histCount"></span></div>
+    <div class="hist-list" id="histList"></div>
+  </div>
+  <div class="foot">分身不给契合度、不判结局，只照着你俩填下的性格、习惯、真实日程与小矛盾，一天天自然过下去。<br>
+    <span id="resetWrap">重新采集：<button class="btn ghost sm" id="resetBtn" style="margin-left:6px">回到问答</button></span></div>
+</div>
+</div>
+
+<script>
+function _slicedToArray(e, i) { return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(t, e) { if (t) { if ("string" == typeof t) return _arrayLikeToArray(t, e); var o = {}.toString.call(t).slice(8, -1); return "Object" === o && t.constructor && (o = t.constructor.name), "Map" === o || "Set" === o ? Array.from(t) : "Arguments" === o || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? _arrayLikeToArray(t, e) : void 0; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == t || t === ("undefined" != typeof Symbol && [][Symbol.iterator]) || t === []["@@iterator"])) return r; if (null != t) { var e, n, i, a, o = [], u = !0, f = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; u = !1; } else for (; !(u = (e = i.call(t)).done) && (o.push(e.value), o.length !== l); u = !0); } catch (r) { f = !0, n = r; } finally { try { if (!u && null != (a = t.return) && (a = a.call(t), Object(a) !== a)) return; } finally { if (f) throw n; } } return o; } }
+// ===== ES5 兼容层（老手机浏览器内核）=====
+if (typeof Object.assign !== 'function') {
+  Object.assign = function (t) {
+    for (var i = 1; i < arguments.length; i++) {
+      var s = arguments[i];
+      if (s) for (var k in s) if (Object.prototype.hasOwnProperty.call(s, k)) t[k] = s[k];
+    }
+    return t;
+  };
+}
+if (!String.prototype.padStart) {
+  String.prototype.padStart = function (n, f) {
+    f = f || ' ';
+    var s = String(this);
+    while (s.length < n) s = f + s;
+    return s;
+  };
+}
+function utf8Encode(str) {
+  var out = [],
+    i,
+    c,
+    c2,
+    cp;
+  for (i = 0; i < str.length; i++) {
+    c = str.charCodeAt(i);
+    if (c < 0x80) out.push(c);else if (c < 0x800) out.push(0xC0 | c >> 6, 0x80 | c & 0x3F);else if (c < 0xD800 || c > 0xDBFF) out.push(0xE0 | c >> 12, 0x80 | c >> 6 & 0x3F, 0x80 | c & 0x3F);else {
+      c2 = str.charCodeAt(++i);
+      cp = 0x10000 + ((c & 0x3FF) << 10 | c2 & 0x3FF);
+      out.push(0xF0 | cp >> 18, 0x80 | cp >> 12 & 0x3F, 0x80 | cp >> 6 & 0x3F, 0x80 | cp & 0x3F);
+    }
+  }
+  return out;
+}
+function utf8Decode(bytes) {
+  var out = '',
+    i = 0,
+    c,
+    c2,
+    c3,
+    c4,
+    cp;
+  while (i < bytes.length) {
+    c = bytes[i++];
+    if (c < 0x80) out += String.fromCharCode(c);else if (c < 0xE0) {
+      c2 = bytes[i++];
+      out += String.fromCharCode((c & 0x1F) << 6 | c2 & 0x3F);
+    } else if (c < 0xF0) {
+      c2 = bytes[i++];
+      c3 = bytes[i++];
+      out += String.fromCharCode((c & 0x0F) << 12 | (c2 & 0x3F) << 6 | c3 & 0x3F);
+    } else {
+      c2 = bytes[i++];
+      c3 = bytes[i++];
+      c4 = bytes[i++];
+      cp = (c & 0x07) << 18 | (c2 & 0x3F) << 12 | (c3 & 0x3F) << 6 | (c4 & 0x3F) - 0x10000;
+      out += String.fromCharCode(0xD800 + (cp >> 10), 0xDC00 + (cp & 0x3FF));
+    }
+  }
+  return out;
+}
+var KEY = 'couple_parallel_v2';
+var QS = [
+// A 性格底色
+{
+  g: 'A',
+  ty: 's',
+  t: '和你待在一起，更像是？',
+  o: ['慢热，熟了才放开', '自来熟，很快就能聊', '看人看场合', '时冷时热，不太稳定']
+}, {
+  g: 'A',
+  ty: 's',
+  t: '情绪不太好的时候，你通常？',
+  o: ['愿意说出来', '自己先消化', '先冷一下，缓一缓', '转移注意力，聊点别的']
+}, {
+  g: 'A',
+  ty: 's',
+  t: '表达「我在意你」，你更像？',
+  o: ['直接说出口', '默默做点事', '逗对方、开开玩笑', '黏着、多找对方', '其实不太会表达']
+}, {
+  g: 'A',
+  ty: 's',
+  t: '被误会的时候，第一反应是？',
+  o: ['立刻解释清楚', '先沉默一下', '有点委屈，不太想说话', '反问回去']
+}, {
+  g: 'A',
+  ty: 's',
+  t: '如果用一句话形容你俩相处，是？',
+  o: ['松弛，待着就舒服', '热烈，总有话说', '平淡但踏实', '磕磕绊绊，但没散', '说不太清']
+}, {
+  g: 'A',
+  ty: 'm',
+  t: '用几个词形容你自己（可多选）',
+  o: ['安静', '话多', '慢热', '直爽', '细腻', '随性', '较真', '温柔', '独立', '黏人', '幽默', '认真', '敏感', '松弛']
+},
+// B 安全感
+{
+  g: 'B',
+  ty: 's',
+  t: '需要常常确认「我们还好好的」吗？',
+  o: ['偶尔需要一点', '不太需要，心里有数', '比较需要，才安心', '几乎不从这方面想']
+}, {
+  g: 'B',
+  ty: 's',
+  t: '对方好一会儿没回消息，你心里？',
+  o: ['有点慌，会多想', '没什么，各自忙', '会有点不踏实，但忍着', '干脆也去忙自己的']
+}, {
+  g: 'B',
+  ty: 's',
+  t: '吵完架之后，我？',
+  o: ['睡不着，想理清', '先各自冷静一下', '过一会儿就能放下', '得等对方先来']
+}, {
+  g: 'B',
+  ty: 's',
+  t: '对「独处空间」的态度：',
+  o: ['必须有，很重要', '可以有，也乐意黏', '恨不得一直在一起', '没特别想过']
+}, {
+  g: 'B',
+  ty: 's',
+  t: '看到对方和别人走得近，我会？',
+  o: ['会有点吃醋，藏不太住', '心里咯噔一下，但不说', '不太在意，信任', '会直接聊开']
+},
+// C 沟通与冲突
+{
+  g: 'C',
+  ty: 's',
+  t: '有分歧时，我习惯？',
+  o: ['当场说开', '先缓一缓再说', '让一步，不想争', '会认真坚持我的']
+}, {
+  g: 'C',
+  ty: 's',
+  t: '情绪上头的时候，我会？',
+  o: ['话变多，想讲明白', '变沉默，不想说', '容易说出重话', '先离开一下']
+}, {
+  g: 'C',
+  ty: 's',
+  t: '难受的时候，最希望对方？',
+  o: ['陪着、抱一下', '给我点空间', '帮我想想办法', '讲点轻松的岔开']
+}, {
+  g: 'C',
+  ty: 's',
+  t: '争吵里最让我受伤的是？',
+  o: ['被敷衍、被冷处理', '被翻旧账', '被拿去和别人比', '话赶话被说重']
+}, {
+  g: 'C',
+  ty: 's',
+  t: '冷战时，谁先开口更重要吗？',
+  o: ['谁先都行', '希望对方先', '我愿意先低头', '看是谁的问题']
+}, {
+  g: 'C',
+  ty: 'm',
+  t: '哪些话或做法最戳你、最让你受不了？（可多选）',
+  o: ['敷衍的「嗯」「哦」', '冷处理不回', '翻旧账', '命令式口气', '当众不给面子', '说「随便」', '讲大道理压人', '忘了我说过的事']
+},
+// D 表达与日常
+{
+  g: 'D',
+  ty: 'm',
+  t: '平时你表达喜欢，会做哪些？（可多选）',
+  o: ['直接说想你/喜欢', '记得对方说过的小事', '做饭或带吃的', '送点小东西', '肢体亲近', '陪着就好', '发消息撩一下', '开玩笑逗对方']
+}, {
+  g: 'D',
+  ty: 'm',
+  t: '你俩最常一起做的事？（可多选）',
+  o: ['一起吃饭', '窝着看剧', '散步', '打游戏', '逛街', '宅家各干各的', '短途旅行', '拍照', '各自忙也安心']
+}, {
+  g: 'D',
+  ty: 'm',
+  t: '你俩的日常节奏更像？（可多选）',
+  o: ['常常加班', '爱打游戏', '作息挺规律', '夜猫子', '偶尔出差', '异地', '住一起', '周末才见得到']
+}, {
+  g: 'D',
+  ty: 'm',
+  t: '你希望在这段关系里被怎样对待？（可多选）',
+  o: ['被认真听', '被记得', '被偏爱', '留点空间', '被回应', '有确定感', '被夸、被认可']
+}, {
+  g: 'D',
+  ty: 's',
+  t: '谁更主动找对方说话？',
+  o: ['我更多', '对方更多', '差不多', '看当时心情']
+}, {
+  g: 'D',
+  ty: 's',
+  t: '聊天时你更像？',
+  o: ['话多的那个', '安静听的那个', '看话题轮流', '话多但容易跑题']
+},
+// E 价值观与期待
+{
+  g: 'E',
+  ty: 'm',
+  t: '这段关系里你最看重？（可多选）',
+  o: ['忠诚', '默契', '自由和空间', '陪伴', '一起成长', '烟火气', '仪式感', '共同目标']
+}, {
+  g: 'E',
+  ty: 's',
+  t: '你希望这段关系最后走到？',
+  o: ['细水长流，越久越稳', '一直热热闹闹', '一起变成更好的人', '顺其自然，不预设', '还不敢想太远']
+}, {
+  g: 'E',
+  ty: 's',
+  t: '吵架时你的底线是？',
+  o: ['不能冷暴力', '不能翻旧账', '不能说伤人的话', '不能动不动提分开', '说不开就好']
+}, {
+  g: 'E',
+  ty: 's',
+  t: '对「未来」，你更倾向？',
+  o: ['认真规划', '走一步看一步', '顺其自然', '不太敢往下想']
+}, {
+  g: 'E',
+  ty: 's',
+  t: '花钱的态度更像？',
+  o: ['该花就花，舍得为对方', '偏节省，务实', '看值不值', '不太计较']
+},
+// F 情境小题
+{
+  g: 'F',
+  ty: 's',
+  t: '约好见面，一方临时加班，你？',
+  o: ['说没事，等 TA', '有点失落，但不说', '会有点不高兴，直说', '干脆各自安排']
+}, {
+  g: 'F',
+  ty: 's',
+  t: '对方忘了某个对你重要的日子，你？',
+  o: ['提醒一下就好', '心里会难过一阵', '会直接讲出来', '假装不在意']
+}, {
+  g: 'F',
+  ty: 's',
+  t: '俩人对去哪、吃什么意见不合时：',
+  o: ['随你，我不挑', '轮流来', '找个折中', '会坚持一下我的']
+}, {
+  g: 'F',
+  ty: 's',
+  t: '对方今天明显很累，你通常？',
+  o: ['少打扰，让 TA 歇', '多问两句，想帮点忙', '讲点轻松的逗 TA', '约点别的，改天再说']
+}, {
+  g: 'F',
+  ty: 's',
+  t: '难得都闲下来的一整天，你更想？',
+  o: ['出门走走', '在家窝着', '各干各的也挺好', '安排点有小惊喜的事']
+}, {
+  g: 'F',
+  ty: 's',
+  t: '闹别扭后，如果对方先服软，你会？',
+  o: ['顺势就好好了', '还得再缓一会儿', '会心软，但嘴上不饶', '认真把话说开']
+},
+// G 简答题（灵魂）
+{
+  g: 'G',
+  ty: 'o',
+  t: '对方在你心里，是怎样的人？',
+  ph: '不用客气，说说真实的：比如 TA 给你的感觉、性格里最戳你的地方…'
+}, {
+  g: 'G',
+  ty: 'o',
+  t: '你觉得你俩当下最大的矛盾和差异是什么？',
+  ph: '这一条会变成分身之间真实的「小别扭」来源，越具体越像…'
+}, {
+  g: 'G',
+  ty: 'o',
+  t: '你希望这段关系走到什么样的结局？',
+  ph: '不用漂亮话，是你心里真正想要的那个样子…'
+}, {
+  g: 'G',
+  ty: 'o',
+  t: '你平时是怎么表达情绪和喜欢的？',
+  ph: '比如嘴上常说、默默做事、闹着玩、还是不太说… Describe your habit'
+}, {
+  g: 'G',
+  ty: 'o',
+  t: '最近一次让你心里一动的细节是什么？',
+  ph: '一件很小的事就好：某句话、某个动作、某个瞬间…'
+}, {
+  g: 'G',
+  ty: 'o',
+  t: '有没有一句一直想对 TA 说、却没说出口的话？',
+  ph: '可以写下来，也许某天，分身会替你轻轻说出来…'
+}, {
+  g: 'G',
+  ty: 'o',
+  t: '你俩之间一个「只有懂的人才懂」的小梗、习惯或回忆？',
+  ph: '选填，填了会让对话更有你俩的味道…'
+}];
+var GROUPS = [{
+  k: 'A',
+  n: '01',
+  t: '性格底色',
+  d: '关于你自己，也关于你俩相处的底色。'
+}, {
+  k: 'B',
+  n: '02',
+  t: '安全感与依恋',
+  d: '关于「被在乎」这件事，你心底真实的样子。'
+}, {
+  k: 'C',
+  n: '03',
+  t: '沟通与冲突',
+  d: '有分歧、上头、难受时，你习惯怎么走。'
+}, {
+  k: 'D',
+  n: '04',
+  t: '表达与日常',
+  d: '你俩平时怎么表达、一起做什么、是什么节奏——这是聊天素材的主要来源。'
+}, {
+  k: 'E',
+  n: '05',
+  t: '价值观与期待',
+  d: '看重什么、想走到哪里。'
+}, {
+  k: 'F',
+  n: '06',
+  t: '情境小题',
+  d: '放在具体场景里，看你的第一反应。'
+}, {
+  k: 'G',
+  n: '07',
+  t: '说说心里话（简答）',
+  d: '这几题最要紧：分身像不像你俩、聊什么、闹什么别扭，几乎都靠它们。可以跳着填，但填了会像很多。'
+}];
+var TOTAL = QS.length;
+QS.forEach(function (q, i) {
+  return q.i = i;
+});
+var STATES = ['上班中', '在忙', '打游戏', '有点累', '心情好', '约会了', '出差', '懒得动'];
+
+// ---------- 状态与编解码 ----------
+var state = {
+  A: {},
+  B: {},
+  who: 'A',
+  mode: 'local',
+  phase: 'collect',
+  prof: null,
+  day: 1,
+  hist: {},
+  viewDay: 1,
+  warm: .62,
+  status: {
+    A: '心情好',
+    B: '心情好'
+  },
+  eventIdx: 0,
+  sched: null,
+  curMoment: 10,
+  insView: 'A'
+};
+try {
+  var s = JSON.parse(localStorage.getItem(KEY));
+  if (s && s.A) state = Object.assign(state, s);
+} catch (e) {}
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+function enc(o) {
+  var bytes = utf8Encode(JSON.stringify(o));
+  var bin = '';
+  for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return 'v1' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function dec(code) {
+  try {
+    if (!code || code.slice(0, 2) !== 'v1') return null;
+    var _s = code.slice(2).replace(/-/g, '+').replace(/_/g, '/');
+    while (_s.length % 4) _s += '=';
+    var bin = atob(_s),
+      bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(utf8Decode(bytes));
+  } catch (e) {
+    return null;
+  }
+}
+// 共编接力码 v2：只含当天时刻流快照，不含 41 题原始答案
+function encRelay(){
+  var day = state.viewDay, rec = state.hist[day];
+  if(!rec) return '';
+  var ms = [];
+  for(var i=0;i<rec.moments.length;i++){
+    var mm = rec.moments[i].msgs, arr = [];
+    for(var j=0;j<mm.length;j++){
+      var x = mm[j];
+      arr.push([x.who, x.text, x.time, x.ins || '']);
+    }
+    ms.push(arr);
+  }
+  var o = {
+    d: day, s: rec.sched, m: ms,
+    f: rec.friction ? 1 : 0, r: rec.resolved ? 1 : 0,
+    fm: rec.frictionMoment, w: state.warm,
+    by: state.insView || 'A'
+  };
+  return 'v2' + enc(o).slice(2);
+}
+function decRelay(code){
+  try{
+    if(!code || code.slice(0, 2) !== 'v2') return null;
+    return dec('v1' + code.slice(2));
+  }catch(e){ return null; }
+}
+function baseURL() {
+  return location.href.split('#')[0];
+}
+function hashParam(name) {
+  var h = (location.hash || '').replace(/^#/, '');
+  var parts = h.split('&');
+  for (var i = 0; i < parts.length; i++) {
+    var kv = parts[i];
+    var eq = kv.indexOf('=');
+    if (eq > 0 && decodeURIComponent(kv.slice(0, eq)) === name) return decodeURIComponent(kv.slice(eq + 1));
+  }
+  return null;
+}
+var pendingRelay = null;
+function initFromHash() {
+  var c = hashParam('c');
+  if(c){
+    if(decRelay(c)){ pendingRelay = c; return; }
+  }
+  var a = hashParam('a');
+  if (a) {
+    var o = dec(a);
+    if (o) {
+      state.A = o;
+      state.mode = 'a';
+      state.phase = 'collect';
+      state.who = 'B';
+      return;
+    }
+  }
+  var b = hashParam('b');
+  if (b) {
+    var _o = dec(b);
+    if (_o) {
+      state.B = _o;
+      state.mode = 'local';
+      state.who = 'A';
+      state.prof = buildProfile(state.A, state.B);
+      state.phase = 'adopt';
+      return;
+    }
+  }
+  var r = hashParam('r');
+  if (r) {
+    var parts = r.split('.');
+    var x = dec(parts[0]),
+      y = dec(parts[1]);
+    if (x && y) {
+      state.A = x;
+      state.B = y;
+      state.mode = 'local';
+      state.who = 'A';
+      state.prof = buildProfile(x, y);
+      state.phase = 'adopt';
+      return;
+    }
+  }
+}
+initFromHash();
+function answered(who) {
+  return QS.filter(function (q) {
+    var v = state[who][q.i];
+    if (v === undefined || v === null) return false;
+    if (q.ty === 'o') return typeof v === 'string' && v.trim().length > 0;
+    if (q.ty === 'm') return (v | 0) !== 0;
+    return typeof v === 'number'; // 单选选第 0 项也算已答
+  }).length;
+}
+
+// ---------- 问卷渲染 ----------
+function render() {
+  document.getElementById('questions').innerHTML = '';
+  QS.forEach(function (q, idx) {
+    q.i = idx;
+    var box = document.createElement('div');
+    box.className = 'q';
+    var tag = q.ty === 'o' ? '<span class="q-tag open">简答</span>' : q.ty === 'm' ? '<span class="q-tag">多选</span>' : '';
+    box.innerHTML = '<div class="q-t"><span class="qn">' + String(idx + 1).padStart(2, '0') + '</span>' + q.t + tag + '</div>';
+    var v = state[state.who][idx];
+    if (q.ty === 'o') {
+      var ta = document.createElement('textarea');
+      ta.placeholder = q.ph;
+      ta.maxLength = 220;
+      ta.value = typeof v === 'string' ? v : '';
+      ta.oninput = function () {
+        state[state.who][idx] = ta.value;
+        save();
+        updateBar();
+      };
+      box.appendChild(ta);
+      var hint = document.createElement('div');
+      hint.className = 'ta-hint';
+      hint.textContent = '写几句就好，越具体，分身越像你俩';
+      box.appendChild(hint);
+    } else {
+      var opts = document.createElement('div');
+      opts.className = 'opts';
+      q.o.forEach(function (text, oi) {
+        var el = document.createElement('div');
+        var sel = q.ty === 'm' ? ((v || 0) & 1 << oi) !== 0 : v === oi;
+        el.className = 'opt' + (q.ty === 'm' ? ' multi' : '') + (sel ? ' sel' : '');
+        el.innerHTML = '<span class="dot"></span><span>' + text + '</span>';
+        el.onclick = function () {
+          if (state.mode === 'a' && state.who === 'A') return;
+          if (q.ty === 'm') {
+            var mask = typeof state[state.who][idx] === 'number' ? state[state.who][idx] : 0;
+            mask ^= 1 << oi;
+            state[state.who][idx] = mask;
+          } else state[state.who][idx] = oi;
+          save();
+          render();
+        };
+        opts.appendChild(el);
+      });
+      box.appendChild(opts);
+    }
+    document.getElementById('questions').appendChild(box);
+  });
+  updateBar();
+}
+function updateBar() {
+  var c = answered(state.who),
+    pct = Math.round(c / TOTAL * 100);
+  document.getElementById('pct').textContent = pct + '%';
+  document.getElementById('pfill').style.width = pct + '%';
+  document.getElementById('progA').textContent = answered('A') + ' / ' + TOTAL + ' 题';
+  document.getElementById('progB').textContent = answered('B') + ' / ' + TOTAL + ' 题';
+  var bA = document.querySelector('.wbtn[data-who="A"]'),
+    bB = document.querySelector('.wbtn[data-who="B"]');
+  bA.classList.toggle('on', state.who === 'A');
+  bB.classList.toggle('on', state.who === 'B');
+  // local：小贺只填自己这份、答案上锁；soloB：小丁只填自己这份；a：旧链路，A 已封存
+  bA.classList.toggle('locked', state.mode === 'soloB' || state.mode === 'a');
+  bB.classList.toggle('locked', state.mode === 'local');
+  var who = state.who === 'A' ? '小贺' : '小丁';
+  document.getElementById('dockInfo').innerHTML = '当前：<b>' + who + '</b> · 已答 ' + answered('A') + ' + ' + answered('B') + ' 题' + (state.mode === 'local' ? '（小贺的答案已上锁，仅存本机）' : '') + (state.mode === 'soloB' ? '（小丁单独填写）' : '') + (state.mode === 'a' ? '（小贺的答案已封存）' : '');
+  var sb = document.getElementById('shareBtn'),
+    gb = document.getElementById('goBtn');
+  var lc = document.getElementById('linkcard'),
+    lk = document.getElementById('lockcard');
+  if (state.mode === 'local') {
+    // 小贺：上锁，不导出任何链接/分享码
+    sb.style.display = 'none';
+    gb.style.display = 'none';
+    lk.classList.toggle('on', answered('A') >= Math.ceil(TOTAL * 0.6));
+    if (answered('A') >= Math.ceil(TOTAL * 0.6)) document.getElementById('entryHe').open = true;
+  } else if (state.mode === 'soloB') {
+    // 小丁：填完生成只含 B 的分享码发给小贺
+    sb.style.display = '';
+    gb.style.display = 'none';
+    lk.classList.remove('on');
+    sb.disabled = answered('B') < Math.ceil(TOTAL * 0.6);
+    sb.textContent = answered('B') < Math.ceil(TOTAL * 0.6) ? '先填完小丁这份，再生成分享码' : '生成发给小贺的分享码 →';
+  } else {
+    // mode==='a' 旧链路兼容
+    sb.style.display = 'none';
+    lk.classList.remove('on');
+    gb.style.display = '';
+    gb.disabled = answered('B') < Math.ceil(TOTAL * 0.6);
+    gb.textContent = '采纳我俩的信息 →';
+  }
+}
+Array.prototype.forEach.call(document.querySelectorAll('.wbtn'), function (b) {
+  b.onclick = function () {
+    if ((state.mode === 'a' || state.mode === 'soloB') && b.dataset.who === 'A') return;
+    if (state.mode === 'local' && b.dataset.who === 'B') return;
+    state.who = b.dataset.who;
+    save();
+    render();
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+  };
+});
+document.getElementById('clearBtn').onclick = function () {
+  if (!confirm('清空答案、重新开始采集？')) return;
+  history.replaceState(null, '', baseURL());
+  state = {
+    A: {},
+    B: {},
+    who: 'A',
+    mode: 'local',
+    phase: 'collect',
+    prof: null,
+    day: 1,
+    hist: {},
+    viewDay: 1,
+    warm: .62,
+    status: {
+      A: '心情好',
+      B: '心情好'
+    },
+    eventIdx: 0,
+    sched: null,
+    curMoment: 10,
+    insView: 'A'
+  };
+  save();
+  showPhase('collect');
+  render();
+};
+function showPhase(ph) {
+  state.phase = ph;
+  save();
+  document.getElementById('collect').style.display = ph === 'collect' ? 'block' : 'none';
+  document.getElementById('adopt').classList.toggle('on', ph === 'adopt');
+  document.getElementById('stage').classList.toggle('on', ph === 'chat');
+  document.getElementById('st1').className = 'step ' + (ph === 'collect' ? 'on' : 'done');
+  document.getElementById('st2').className = 'step ' + (ph === 'adopt' ? 'on' : ph === 'chat' ? 'done' : '');
+  document.getElementById('st3').className = 'step ' + (ph === 'chat' ? 'on' : '');
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+}
+function showBanner() {
+  var b = document.getElementById('banner');
+  if (state.mode === 'local' && answered('A') >= Math.ceil(TOTAL * 0.6)) {
+    b.className = 'banner on';
+    b.innerHTML = '<b>小贺的答案已上锁，只留在这台设备。</b> 不会生成链接或分享码发给小丁；等小丁单独填完把他的分享码发来，在页面顶部「我是小贺」处粘贴，就在你这边合并生成聊天。';
+  } else if (state.mode === 'soloB') {
+    b.className = 'banner on';
+    b.innerHTML = '<b>小丁，只填你自己这份就好。</b> 填完点底部「生成发给小贺的分享码」，把那串码发微信给小贺；你不用、也看不到小贺的答案。';
+  } else if (state.mode === 'a') {
+    b.className = 'banner on';
+    b.innerHTML = '<b>小贺已经把心里的答案交给你了。</b> TA 那份已封存，你可以点开「小贺」看 TA 怎么答；现在只需填<b>你自己（小丁）</b>这份，填完就能采纳成档案、生成聊天。';
+  } else b.className = 'banner';
+}
+function copyField(inp, btn, label) {
+  inp.select();
+  var done = function done() {
+    btn.textContent = '已复制 ✓';
+    setTimeout(function () {
+      return btn.textContent = label;
+    }, 1500);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(inp.value).then(done, function () {
+      try {
+        document.execCommand('copy');
+        done();
+      } catch (e) {
+        prompt('手动复制：', inp.value);
+      }
+    });
+  } else {
+    try {
+      document.execCommand('copy');
+      done();
+    } catch (e) {
+      prompt('手动复制：', inp.value);
+    }
+  }
+}
+
+// ---------- 采纳：从答案提炼档案与素材 ----------
+function optText(qIdx, val) {
+  var q = QS[qIdx];
+  if (!q || q.ty === 'o') return '';
+  if (q.ty === 'm') {
+    var arr = [];
+    for (var i = 0; i < q.o.length; i++) if ((val || 0) & 1 << i) arr.push(q.o[i]);
+    return arr.join('、');
+  }
+  return q.o[val] || '';
+}
+function openAnswer(who, partial) {
+  for (var i = 0; i < QS.length; i++) if (QS[i].ty === 'o' && typeof state[who][i] === 'string' && state[who][i].trim() && state[who][i].trim().length >= partial) return state[who][i].trim();
+  return '';
+}
+function pickStyle(who) {
+  var a = state[who];
+  var expr = openAnswerObj(a, 4, '表达情绪和喜欢');
+  if (/不.{0,2}说|不太表达|默默|不做声|藏/.test(expr)) return '含蓄克制，习惯把心意藏在动作里';
+  if (/直接|会说|讲出来|直球/.test(expr)) return '直球，喜欢把话说明白';
+  return (optText(2, a[2]) || '表达不急不缓').replace('直接说出口', '偏直接');
+}
+function buildProfile(A, B) {
+  var pa = {},
+    pb = {};
+  [['A', pa], ['B', pb]].forEach(function (_ref) {
+    var _ref2 = _slicedToArray(_ref, 2),
+      w = _ref2[0],
+      p = _ref2[1];
+    var a = state[w];
+    p.name = w === 'A' ? '小贺' : '小丁';
+    p.temper = optText(5, a[5]) || '没选性格词';
+    p.style = pickStyle(w);
+    p.attach = optText(6, a[6]) || '';
+    p.conflict = optText(11, a[11]) || '';
+    p.want = optText(20, a[20]) || '';
+    p.view = openAnswerObj(a, 2, '是怎样的人') || '';
+    p.expr = openAnswerObj(a, 4, '表达情绪和喜欢') || '';
+    p.heart = openAnswerObj(a, 3, '心里一动') || '';
+    p.unsaid = openAnswerObj(a, 3, '没说出口') || '';
+    p.meme = openAnswerObj(a, 2, '小梗') || '';
+  });
+  // 素材池：优先来自两人真实答案
+  var topics = [];
+  var acts = (state.A[18] || 0) | (state.B[18] || 0);
+  for (var i = 0; i < QS[18].o.length; i++) if (acts & 1 << i) topics.push(QS[18].o[i]);
+  var rhythms = (state.A[19] || 0) | (state.B[19] || 0);
+  var statusPool = [];
+  var rhythmMap = [[0, '上班中'], [1, '打游戏'], [3, '有点累'], [4, '出差'], [6, '约会了']];
+  rhythmMap.forEach(function (_ref3) {
+    var _ref4 = _slicedToArray(_ref3, 2),
+      i = _ref4[0],
+      s = _ref4[1];
+    if (rhythms & 1 << i) statusPool.push(s);
+  });
+  if (!statusPool.length) statusPool.push('心情好', '上班中', '打游戏');
+  // 真实素材事件（简答里的心动/梗/习惯）
+  var realEvents = [];
+  [state.A, state.B].forEach(function (a) {
+    var heart = openAnswerObj(a, 4, '最近一次让你心里一动的细节');
+    var meme = openAnswerObj(a, 6, '只有懂的人才懂');
+    if (heart) realEvents.push({
+      t: '想起那天',
+      s: '那天的小细节',
+      from: heart,
+      real: true
+    });
+    if (meme) realEvents.push({
+      t: '你俩的小默契',
+      s: '只有懂的人才懂',
+      from: meme,
+      real: true
+    });
+  });
+  var conflicts = [];
+  var cA = openAnswerObj(state.A, 1, '最大的矛盾和差异'),
+    cB = openAnswerObj(state.B, 1, '最大的矛盾和差异');
+  if (cA) conflicts.push(cA);
+  if (cB) conflicts.push(cB);
+  var endings = [];
+  var eA = openAnswerObj(state.A, 2, '走到什么样的结局'),
+    eB = openAnswerObj(state.B, 2, '走到什么样的结局');
+  if (eA) endings.push(eA);
+  if (eB) endings.push(eB);
+  var unsaid = [];
+  var uA = openAnswerObj(state.A, 5, '没说出口'),
+    uB = openAnswerObj(state.B, 5, '没说出口');
+  if (uA) unsaid.push(uA);
+  if (uB) unsaid.push(uB);
+  return {
+    pa: pa,
+    pb: pb,
+    topics: topics,
+    statusPool: statusPool,
+    realEvents: realEvents,
+    conflicts: conflicts,
+    endings: endings,
+    unsaid: unsaid
+  };
+}
+function openAnswerObj(a, partial, kw) {
+  for (var i = 0; i < QS.length; i++) if (QS[i].ty === 'o' && QS[i].t.indexOf(kw) >= 0 && typeof a[i] === 'string' && a[i].trim()) return a[i].trim();
+  return '';
+}
+function renderAdopt() {
+  var p = state.prof;
+  var card = function card(x, b) {
+    return '<div class="pcard' + (b ? ' b' : '') + '"><div class="ph"><i></i>' + x.name + '的分身</div>' + '<div class="kv"><b>性格底色：</b>' + esc(x.temper) + '</div>' + '<div class="kv"><b>表达风格：</b>' + esc(x.style) + '</div>' + '<div class="kv"><b>安全感：</b>' + esc(x.attach) + '　<b>闹别扭时：</b>' + esc(x.conflict) + '</div>' + '<div class="kv"><b>最希望被对待：</b>' + esc(x.want) + '</div>' + (x.view ? '<div class="kv"><b>TA 眼里的' + (b ? '小贺' : '小丁') + '：</b></div><div class="quote">' + esc(x.view) + '</div>' : '') + '</div>';
+  };
+  document.getElementById('adoptCards').innerHTML = card(p.pa, false) + card(p.pb, true);
+  var mat = '';
+  if (p.topics.length) mat += '<div class="kv"><b>常一起做的事：</b><span class="tags">' + p.topics.map(function (t) {
+    return '<span class="tag">' + esc(t) + '</span>';
+  }).join('') + '</span></div>';
+  if (p.conflicts.length) mat += '<div class="kv"><b>你俩真实的小矛盾：</b></div>' + p.conflicts.map(function (c) {
+    return '<div class="quote">' + esc(c) + '</div>';
+  }).join('');
+  if (p.endings.length) mat += '<div class="kv"><b>你俩想走到的样子：</b></div>' + p.endings.map(function (c) {
+    return '<div class="quote">' + esc(c) + '</div>';
+  }).join('');
+  if (p.realEvents.length) mat += '<div class="kv"><b>从答案里长出的日常细节：</b></div>' + p.realEvents.map(function (e) {
+    return '<div class="quote">' + esc(e.from) + '</div>';
+  }).join('');
+  if (p.unsaid.length) mat += '<div class="kv"><b>那句没说出口的话（也许某天分身会替你说）：</b></div>' + p.unsaid.map(function (c) {
+    return '<div class="quote">' + esc(c) + '</div>';
+  }).join('');
+  if (!mat) mat = '<div class="kv">你填的第 07 组简答越多，这里的素材就越丰富，聊天也越像你俩。</div>';
+  document.getElementById('adoptMat').innerHTML = mat;
+  // 回传码：把 B 的答案编码，A 用本地 A 合并
+  var bCode = enc(state.B);
+  document.getElementById('blInput').value = baseURL() + '#b=' + bCode;
+  document.getElementById('blCode').value = bCode;
+  document.getElementById('backLink').style.display = state.mode === 'a' ? 'block' : 'none';
+}
+
+// ---------- 时刻流 / 平行实况：真实日程 + 真实答案驱动 ----------
+var MOMENTS = [
+  {t:'07:40', name:'起床'},
+  {t:'08:20', name:'早通勤'},
+  {t:'09:30', name:'上午'},
+  {t:'12:20', name:'午饭'},
+  {t:'14:30', name:'下午'},
+  {t:'18:10', name:'下班'},
+  {t:'18:50', name:'下班路上'},
+  {t:'19:30', name:'下班后'},
+  {t:'20:20', name:'到家'},
+  {t:'21:00', name:'各自放松'},
+  {t:'21:40', name:'凑一起聊'},
+  {t:'22:40', name:'睡前'},
+  {t:'23:30', name:'晚安'}
+];
+var ACTS = [
+  {k:'睡懒觉',     busy:1, where:'床上',     par:'还没睡醒'},
+  {k:'洗漱出门',   busy:1, where:'家里',     par:'赶着出门'},
+  {k:'地铁通勤',   busy:0, where:'地铁上',   par:'靠门边刷手机'},
+  {k:'刷抖音',     busy:0, where:'路上',     par:'一边刷抖音一边聊'},
+  {k:'开车通勤',   busy:1, where:'车里',     par:'开车，回头再看'},
+  {k:'上班开会',   busy:1, where:'公司',     par:'会里，偷瞄一眼'},
+  {k:'上班干活',   busy:1, where:'工位',     par:'手头有事'},
+  {k:'今天加班',   busy:1, where:'工位',     par:'还在改东西'},
+  {k:'收拾下班',   busy:0, where:'公司',     par:'收包准备走'},
+  {k:'吃午饭',     busy:0, where:'食堂',     par:'一边吃一边聊'},
+  {k:'点外卖',     busy:0, where:'工位',     par:'等外卖，先聊两句'},
+  {k:'午后犯困',   busy:1, where:'工位',     par:'撑着眼皮'},
+  {k:'去健身房',   busy:1, where:'健身房',   par:'组间休息回你'},
+  {k:'回家路上',   busy:0, where:'地铁上',   par:'往家赶'},
+  {k:'到家做饭',   busy:1, where:'家里',     par:'手上忙着'},
+  {k:'吃饭',       busy:0, where:'家里',     par:'一边吃一边聊'},
+  {k:'打游戏',     busy:0, where:'家里',     par:'一边打游戏一边聊'},
+  {k:'看剧',       busy:0, where:'家里',     par:'一边看剧一边聊'},
+  {k:'刷手机躺着', busy:0, where:'沙发',     par:'瘫着刷手机'},
+  {k:'洗澡',       busy:1, where:'家里',     par:'出来再回'},
+  {k:'散步',       busy:0, where:'楼下',     par:'溜达着聊'},
+  {k:'出门逛街',   busy:0, where:'外面',     par:'边逛边聊'},
+  {k:'出差路上',   busy:1, where:'高铁',     par:'信号时断时续'},
+  {k:'有点累想躺', busy:1, where:'家里',     par:'不太想动'},
+  {k:'睡前窝着',   busy:0, where:'床上',     par:'钻进被窝聊'},
+  {k:'说晚安睡了', busy:1, where:'床上',     par:'闭眼啦'}
+];
+function actOf(k){
+  for(var i=0;i<ACTS.length;i++) if(ACTS[i].k===k) return ACTS[i];
+  return ACTS[8];
+}
+function defaultSched(){
+  return {
+    A:['洗漱出门','地铁通勤','上班干活','吃午饭','上班干活','今天加班','今天加班','回家路上','到家做饭','吃饭','看剧','睡前窝着','说晚安睡了'],
+    B:['睡懒觉','地铁通勤','上班干活','点外卖','上班干活','收拾下班','刷抖音','去健身房','到家做饭','打游戏','打游戏','睡前窝着','说晚安睡了']
+  };
+}
+function weekendSched(){
+  return {
+    A:['睡懒觉','睡懒觉','刷手机躺着','点外卖','出门逛街','出门逛街','回家路上','到家做饭','吃饭','看剧','看剧','睡前窝着','说晚安睡了'],
+    B:['睡懒觉','睡懒觉','打游戏','点外卖','打游戏','出门逛街','出门逛街','回家路上','吃饭','打游戏','看剧','睡前窝着','说晚安睡了']
+  };
+}
+function profileSched(){
+  var s = defaultSched();
+  var rh = (state.A[19]||0)|(state.B[19]||0);
+  var acts = (state.A[18]||0)|(state.B[18]||0);
+  if(rh & 1<<0){ s.A[5]='今天加班'; s.A[6]='今天加班'; }
+  if(rh & 1<<1){ s.B[9]='打游戏'; s.B[10]='打游戏'; }
+  if(rh & 1<<3){ s.A[8]='有点累想躺'; }
+  if(rh & 1<<4){ s.A[1]='出差路上'; s.A[2]='出差路上'; }
+  if(acts & 1<<1){ s.A[10]='看剧'; s.B[10]='看剧'; }
+  else if(acts & 1<<3){ s.B[10]='打游戏'; }
+  if(acts & 1<<2){ s.A[11]='散步'; s.B[11]='散步'; }
+  return s;
+}
+function varySched(base){
+  var s = {A:base.A.slice(), B:base.B.slice()};
+  var swaps = [
+    ['上班干活','今天加班','上班开会','午后犯困'],
+    ['地铁通勤','刷抖音','开车通勤','回家路上'],
+    ['打游戏','看剧','刷手机躺着','散步'],
+    ['去健身房','有点累想躺','散步','出门逛街'],
+    ['吃午饭','点外卖','出门逛街']
+  ];
+  var slots = [2,4,5,6,7,8,9,10];
+  var n = 1 + (Math.random()<0.5?0:1);
+  for(var j=0;j<n;j++){
+    var si = slots[Math.floor(Math.random()*slots.length)];
+    var who = Math.random()<0.5?'A':'B';
+    var grp = swaps[Math.floor(Math.random()*swaps.length)];
+    var cur = s[who][si];
+    var cand = [];
+    for(var c=0;c<grp.length;c++) if(grp[c]!==cur) cand.push(grp[c]);
+    if(cand.length) s[who][si] = cand[Math.floor(Math.random()*cand.length)];
+  }
+  return s;
+}
+var ACT_TALK = {
+  '刷抖音':['刷到一个视频笑死，发你看看','这条也太像我俩了','随便划着划着就半小时了'],
+  '地铁通勤':['刚挤上车，找个角落','信号忽好忽坏，见谅','到站跟你说'],
+  '今天加班':['还在改…你先别等我','工位就剩我了','估计还得一会儿，先忙'],
+  '上班开会':['会里，晚点回你','刚没看手机','先开完这个'],
+  '上班干活':['手头这点弄完就找你','稍等哈','在处理个东西'],
+  '去健身房':['组间休息回你一句','刚练完一组，腿要废','等下洗个澡再聊'],
+  '回家路上':['往家赶，快到了','刚上车，一会儿到家','今天路上有点堵'],
+  '到家做饭':['我去做饭啦，等下吃','冰箱里还剩点菜','做完给你拍一眼'],
+  '吃饭':['开饭了，一边吃一边跟你聊','今天这个还不错','你吃了没呀'],
+  '点外卖':['点了外卖，等会儿到','纠结半天选不好','你呢，吃了没'],
+  '打游戏':['等我这把打完…','刚那局气死我了','一边打一边听你说，没走神','再来一把就下线'],
+  '看剧':['这集先别给我剧透','刚那个反转，绝了','一边看一边跟你聊刚好','等下这集完了我说给你听'],
+  '刷手机躺着':['瘫着不想动','随便刷刷','你那边在干嘛'],
+  '出门逛街':['路过看到这个想到你','随手进了一家店','外面还挺舒服'],
+  '散步':['下楼溜达会儿','风挺舒服的','边走边跟你说话'],
+  '有点累想躺':['今天有点累，话少点别嫌我','躺平了','脑子转不动了'],
+  '出差路上':['高铁上，信号断断续续','在外头，晚点好好聊','到站给你发消息'],
+  '睡前窝着':['钻被窝了','躺着跟你说话最舒服','今天也陪着你睡'],
+  '说晚安睡了':['晚安，明天见','睡啦，梦里见','早点休息呀']
+};
+var REPLY_BUSY = ['嗯嗯，先忙','等你，不着急','好的，回头说','收到～'];
+var SOFT = ['哈哈，也是','突然想到你','嗯，我记着呢','跟你说这些还挺舒服的','在呢，一直在'];
+var TENDER_DIRECT = ['想你了','在干嘛呀，报备一下','有点想见你'];
+var TENDER_SHY = ['也没啥，就是想跟你说两句','路过的时候想起上次','你那边还好吗'];
+var NUDGE = ['你是不是有点忙呀','怎么半天没回','是不是我哪句说多了','感觉你今天有点淡'];
+var ASSURE = ['没有呀，刚在忙','想多啦，我好好的','等下手头完就回你','不是冲你，真没事'];
+var OPENUP = ['刚才我语气有点重，不是那个意思','我想了想，是我急了','有话还是慢慢说开吧'];
+var COOL = ['……','我先不说了','过会儿再聊吧'];
+var MEDIATE = ['哎，其实谁也没往心里去，就是都等对方先开口','我刚那句说得也不好，算啦','要不要晚上慢慢说'];
+var HEAL = ['……过了一会儿','你刚那句，我想了想，是我多想了','也没那么大事，找你说话吧','倒了杯水，气顺了点'];
+function clockAdd(t, addMin){
+  var parts = t.split(':');
+  var m = parseInt(parts[0],10)*60 + parseInt(parts[1],10) + addMin;
+  var h = Math.floor(m/60)%24;
+  var mm = m%60;
+  return (h<10?'0':'')+h+':'+(mm<10?'0':'')+mm;
+}
+function genDay(day, sched, p){
+  var r = function(){return Math.random();};
+  var pick = function(a){return a[Math.floor(r()*a.length)];};
+  var rnd = function(a,b){return a+Math.floor(r()*(b-a+1));};
+  var moments = [];
+  var realTopic = function(){
+    if(p.topics.length && r()<0.5) return '说到'+pick(p.topics)+'，';
+    if(p.realEvents.length && r()<0.45) return '想起'+pick(p.realEvents).from+'…';
+    return '';
+  };
+  var tender = function(w){
+    var x = w==='A'?p.pa:p.pb;
+    if(/直球|直接/.test(x.style)) return pick(TENDER_DIRECT);
+    if(/含蓄|藏|默默/.test(x.style)) return pick(TENDER_SHY);
+    return pick(['今天过得怎么样','忙完了来找你','你吃了没']);
+  };
+  var frictionDone = false, frictionMoment = -1;
+  for(var i=0;i<MOMENTS.length;i++){
+    var mA = actOf(sched.A[i]), mB = actOf(sched.B[i]);
+    var rec = {i:i, t:MOMENTS[i].t, name:MOMENTS[i].name, A:mA, B:mB, msgs:[], friction:false, resolved:false};
+    var add = function(who, text){
+      rec.msgs.push({who:who, text:text, time:clockAdd(MOMENTS[i].t, 1 + rec.msgs.length*3 + rnd(0,2))});
+    };
+    var isSleep = (i===MOMENTS.length-1);
+    var freeA = !mA.busy, freeB = !mB.busy;
+    var aScore = (mA.busy?0:1) + (/直球|黏|主动/.test(p.pa.style+p.pa.temper)?1:0) + (state.warm>0.6?0.5:0);
+    var bScore = (mB.busy?0:1) + (/直球|黏|主动/.test(p.pb.style+p.pb.temper)?1:0) + (state.warm>0.6?0.5:0);
+    var first = aScore>=bScore?'A':'B', second = first==='A'?'B':'A';
+    var fAct = first==='A'?mA:mB, sAct = first==='A'?mB:mA;
+
+    if(isSleep){
+      add(first, pick(ACT_TALK['说晚安睡了']));
+      add(second, pick(['晚安呀，做个好梦','嗯，晚安','睡吧，明天再聊']));
+      moments.push(rec); continue;
+    }
+    var needy = null, busyWho = null;
+    if(freeA && mB.busy && /需要|不踏实|黏|慌/.test(p.pa.attach+p.pa.style)){needy='A';busyWho='B';}
+    else if(freeB && mA.busy && /需要|不踏实|黏|慌/.test(p.pb.attach+p.pb.style)){needy='B';busyWho='A';}
+    var clash = !!needy;
+    var prob = clash?0.55:(p.conflicts.length?0.12:0.05);
+    if(!frictionDone && i>=5 && r()<prob){
+      frictionDone = true; frictionMoment = i;
+      rec.friction = true;
+      var cTopic = p.conflicts.length?pick(p.conflicts):'';
+      if(cTopic && r()<0.6) add(needy||first, '我又在想'+short(cTopic)+'那件事…');
+      else add(needy||first, pick(NUDGE));
+      add(busyWho||second, pick(['……','说了在忙呀','等我一下','没怎么，别多想']));
+      var nx = (needy||first)==='A'?p.pa:p.pb;
+      add(needy||first, pick(/先冷|沉默|缓/.test(nx.conflict)?COOL:OPENUP));
+      moments.push(rec); continue;
+    }
+    var bothBusy = mA.busy && mB.busy;
+    var bothFree = freeA && freeB;
+    var evening = i>=9;
+    var count;
+    if(bothBusy) count = r()<0.45?1:0;
+    else if(bothFree) count = evening?rnd(4,7):rnd(2,4);
+    else count = r()<0.7?rnd(1,3):1;
+    if(count===0){ moments.push(rec); continue; }
+
+    var fTalk = ACT_TALK[fAct.k] || [fAct.par];
+    if(evening && bothFree && r()<0.5) add(first, realTopic()+tender(first));
+    else add(first, pick(fTalk));
+    var sTalk = ACT_TALK[sAct.k] || ['嗯嗯','在呢'];
+    if(sAct.busy) add(second, pick(REPLY_BUSY.concat(sTalk.slice(0,1))));
+    else add(second, pick(sTalk.concat(SOFT)));
+    for(var k=2;k<count;k++){
+      var w = (k%2===0)?first:second;
+      var act = w==='A'?mA:mB;
+      var pool = (ACT_TALK[act.k]||[]).concat(SOFT);
+      if(act.busy) pool = REPLY_BUSY.concat(pool.slice(0,1));
+      var line = pick(pool);
+      if(k===2 && evening && bothFree && p.realEvents.length && r()<0.4) line = realTopic()+line;
+      if(k===count-1 && evening && bothFree && !isSleep && p.unsaid.length && r()<0.12) line = '（有句话一直想说：'+short(pick(p.unsaid))+'）';
+      add(w, line);
+    }
+    moments.push(rec);
+  }
+  return {moments:moments, sched:sched, friction:frictionDone, frictionMoment:frictionMoment, resolved:false, warm:state.warm};
+}
+function short(s){
+  return s.length > 26 ? s.slice(0, 26) + '…' : s;
+}
+function esc(s){
+  return String(s).replace(/[&<>]/g, function (c) {
+    return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];
+  });
+}
+function nowMoment(){
+  var d = new Date();
+  var cur = d.getHours()*60 + d.getMinutes();
+  var idx = 0;
+  for(var i=0;i<MOMENTS.length;i++){
+    var p = MOMENTS[i].t.split(':');
+    var m = parseInt(p[0],10)*60 + parseInt(p[1],10);
+    if(cur >= m) idx = i;
+  }
+  return idx;
+}
+function renderInsert(){
+  var v = state.insView || 'A';
+  Array.prototype.forEach.call(document.querySelectorAll('.ivbtn'), function(b){
+    b.classList.toggle('on', b.getAttribute('data-v') === v);
+  });
+}
+function insertLine(){
+  var text = (document.getElementById('insInput').value || '').trim();
+  if(!text){ alert('先写一句话再插入哦～'); return; }
+  var rec = state.hist[state.viewDay];
+  if(!rec) return;
+  var m = rec.moments[state.curMoment];
+  var who = state.insView || 'A';
+  var last = m.msgs.length ? m.msgs[m.msgs.length-1].time : m.t;
+  var p = last.split(':');
+  var mm = parseInt(p[0],10)*60 + parseInt(p[1],10) + 2;
+  var hh = Math.floor(mm/60) % 24, mi = mm % 60;
+  var time = (hh<10?'0':'')+hh+':'+(mi<10?'0':'')+mi;
+  m.msgs.push({who:who, text:text, time:time, ins:who});
+  document.getElementById('insInput').value = '';
+  save();
+  renderTimeline();
+  renderHero();
+}
+function applyRelay(code){
+  var o = decRelay(code);
+  if(!o || !o.s || !o.s.A || !o.s.B || !o.m) return false;
+  var day = o.d || 1;
+  var moments = [];
+  for(var i=0;i<MOMENTS.length;i++){
+    var mA = actOf(o.s.A[i]), mB = actOf(o.s.B[i]);
+    var arr = o.m[i] || [], msgs = [];
+    for(var j=0;j<arr.length;j++){
+      var x = arr[j];
+      msgs.push({who:x[0], text:x[1], time:x[2], ins:x[3] || ''});
+    }
+    moments.push({
+      i:i, t:MOMENTS[i].t, name:MOMENTS[i].name, A:mA, B:mB, msgs:msgs,
+      friction:(o.f && i===o.fm) ? true : false, resolved:!!o.r
+    });
+  }
+  state.sched = o.s;
+  state.hist[day] = {
+    moments:moments, sched:o.s, friction:!!o.f, frictionMoment:o.fm,
+    resolved:!!o.r, warm:typeof o.w==='number' ? o.w : state.warm
+  };
+  state.warm = state.hist[day].warm;
+  state.viewDay = day;
+  state.day = day;
+  state.insView = (o.by === 'A') ? 'B' : 'A';
+  state.curMoment = nowMoment();
+  save();
+  showPhase('chat');
+  renderSched();
+  renderInsert();
+  renderHero();
+  renderTimeline();
+  renderHist();
+  document.getElementById('dayNum').innerHTML = '第 '+day+' 天 <span>共编的平行实况</span>';
+  return true;
+}
+function renderHero(){
+  var rec = state.hist[state.viewDay] && state.hist[state.viewDay].moments[state.curMoment];
+  if(!rec) return;
+  var syncTag = (state.curMoment === nowMoment()) ? ' <span class="mnow">与现在同步</span>' : '';
+  document.getElementById('heroMt').innerHTML = '<span class="clock">'+rec.t+'</span>'+esc(rec.name)+' · 同一时刻'+syncTag;
+  document.getElementById('heroDuo').innerHTML =
+    '<div class="duo"><div class="dn"><i></i>小贺</div><div class="act">'+esc(rec.A.k)+'</div><div class="par">'+esc(rec.A.par)+'</div><div class="where">'+esc(rec.A.where)+'</div></div>'+
+    '<div class="duo b"><div class="dn"><i></i>小丁</div><div class="act">'+esc(rec.B.k)+'</div><div class="par">'+esc(rec.B.par)+'</div><div class="where">'+esc(rec.B.where)+'</div></div>';
+  var strip = document.getElementById('heroStrip');
+  strip.innerHTML = '';
+  for(var i=0;i<MOMENTS.length;i++){
+    var m = state.hist[state.viewDay].moments[i];
+    var b = document.createElement('button');
+    b.className = 'mslot' + (i===state.curMoment?' on':'') + (m.msgs.length?' haschat':'');
+    b.textContent = MOMENTS[i].t + ' ' + MOMENTS[i].name;
+    b.onclick = function(idx){ return function(){ state.curMoment=idx; save(); renderHero(); renderTimeline(); }; }(i);
+    strip.appendChild(b);
+  }
+}
+function renderTimeline(){
+  var tl = state.hist[state.viewDay];
+  if(!tl) return;
+  var box = document.getElementById('tlBody');
+  box.innerHTML = '';
+  var total = 0;
+  for(var i=0;i<tl.moments.length;i++){
+    var rec = tl.moments[i];
+    total += rec.msgs.length;
+    var el = document.createElement('div');
+    el.className = 'moment' + (i===state.curMoment?' now':'') + (rec.msgs.length?' act':'');
+    var h = '<span class="dot"></span><div class="mh"><span class="mt">'+rec.t+'</span><span class="mn">'+esc(rec.name)+'</span>'+
+      (i===state.curMoment?'<span class="mnow">此刻</span>':'')+'</div>'+
+      '<div class="mduo"><span class="mchip">小贺 · '+esc(rec.A.k)+'<em>'+esc(rec.A.par)+'</em></span>'+
+      '<span class="mchip b">小丁 · '+esc(rec.B.k)+'<em>'+esc(rec.B.par)+'</em></span></div>';
+    var chat = '<div class="mchat">';
+    if(rec.msgs.length){
+      chat += '<div class="mpara">'+esc(rec.A.par)+' ／ '+esc(rec.B.par)+'</div>';
+      for(var j=0;j<rec.msgs.length;j++){
+        var m = rec.msgs[j];
+        chat += '<div class="msg '+(m.who==='B'?'me':'')+'"><div class="av">'+(m.who==='A'?'贺':'丁')+'</div>'+
+          '<div class="bub"><div class="mname">'+(m.who==='A'?'小贺':'小丁')+'</div>'+
+          '<div class="bt">'+esc(m.text)+'</div>'+(m.ins?'<div class="insTag">'+(m.ins==='A'?'小贺':'小丁')+'以分身视角补的一句</div>':'')+'<div class="btime">'+m.time+'</div></div></div>';
+      }
+    } else chat += '<div class="mempty">这一刻各忙各的，没说话</div>';
+    chat += '</div>';
+    el.innerHTML = h + chat;
+    if(rec.friction && !tl.resolved){
+      var med = document.createElement('div');
+      med.className = 'mediate on';
+      med.innerHTML = '<p>'+(state.prof && state.prof.conflicts.length?'又绕到了你俩提过的那点差异上':'一个在忙、一个多想了几句')+'，气氛有点淡。要不要搭把手？</p>'+
+        '<div class="mbtns"><button class="mbtn mdo">替他们递一句话</button><button class="mbtn mno">不插手，看他们自己消化</button></div>';
+      var bdo = med.querySelector('.mdo'), bno = med.querySelector('.mno');
+      bdo.onclick = function(){ resolveFriction(1); };
+      bno.onclick = function(){ resolveFriction(0); };
+      el.appendChild(med);
+    }
+    box.appendChild(el);
+  }
+  document.getElementById('tlCount').textContent = '共 '+total+' 条对话 · '+MOMENTS.length+' 个时刻';
+}
+function resolveFriction(doIt){
+  var tl = state.hist[state.viewDay];
+  if(!tl) return;
+  tl.resolved = true;
+  var rec = tl.moments[tl.frictionMoment];
+  if(rec){
+    var base = rec.t;
+    rec.msgs.push({who:'A', text:doIt?pick(MEDIATE):pick(HEAL), time:clockAdd(base, 4)});
+    rec.msgs.push({who:'B', text:doIt?'嗯…其实也没多大事':'过来啦，刚缓了缓', time:clockAdd(base, 7)});
+  }
+  state.warm = Math.min(0.95, state.warm + (doIt?0.05:0.02));
+  save();
+  renderTimeline();
+}
+function renderSched(){
+  var s = state.sched;
+  Array.prototype.forEach.call(['A','B'], function(w){
+    var box = document.getElementById(w==='A'?'schedA':'schedB');
+    box.innerHTML = '';
+    for(var i=0;i<MOMENTS.length;i++){
+      var row = document.createElement('div'); row.className='srow';
+      var lab = document.createElement('span'); lab.className='st'; lab.textContent=MOMENTS[i].t;
+      var sel = document.createElement('select');
+      for(var a=0;a<ACTS.length;a++){
+        var op = document.createElement('option');
+        op.value = ACTS[a].k; op.textContent = ACTS[a].k;
+        if(s[w][i]===ACTS[a].k) op.selected = true;
+        sel.appendChild(op);
+      }
+      sel.onchange = function(who, idx){ return function(){ state.sched[who][idx]=this.value; save(); }; }(w,i);
+      row.appendChild(lab); row.appendChild(sel);
+      box.appendChild(row);
+    }
+  });
+}
+function renderHist(){
+  var days = Object.keys(state.hist).map(Number).sort(function (a, b) { return a - b; });
+  var list = document.getElementById('histList');
+  list.innerHTML = '';
+  days.forEach(function (d) {
+    var b = document.createElement('button');
+    b.className = 'hbtn' + (d === state.viewDay ? ' on' : '');
+    b.innerHTML = '第 ' + d + ' 天' + (state.hist[d].friction ? '<span class="tag" style="margin-left:4px">有别扭</span>' : '');
+    b.onclick = function () { state.viewDay = d; save(); showDay(d); };
+    list.appendChild(b);
+  });
+  document.getElementById('histCount').textContent = '共 ' + days.length + ' 天';
+}
+function produceDay(day, sched){
+  var sc = sched || state.sched || defaultSched();
+  state.sched = sc;
+  var rec = genDay(day, sc, state.prof);
+  state.hist[day] = rec;
+  state.viewDay = day;
+  state.day = day;
+  state.curMoment = nowMoment();
+  if(rec.friction && rec.frictionMoment>=0 && !rec.resolved && rec.frictionMoment === nowMoment()) state.curMoment = rec.frictionMoment;
+  state.warm = rec.friction ? Math.max(0.25, state.warm - 0.04) : Math.min(0.95, state.warm + 0.03);
+  save();
+  renderSched();
+  renderHero();
+  renderTimeline();
+  renderHist();
+  document.getElementById('dayNum').innerHTML = '第 '+day+' 天 <span>此刻的平行实况</span>';
+}
+function showDay(day){
+  var rec = state.hist[day];
+  if(!rec) return;
+  state.viewDay = day;
+  state.sched = rec.sched;
+  state.curMoment = nowMoment();
+  if(rec.friction && !rec.resolved && rec.frictionMoment>=0 && rec.frictionMoment === nowMoment()) state.curMoment = rec.frictionMoment;
+  save();
+  renderSched();
+  renderHero();
+  renderTimeline();
+  renderHist();
+  document.getElementById('dayNum').innerHTML = '第 '+day+' 天 <span>此刻的平行实况</span>';
+}
+function enterChat(){
+  showPhase('chat');
+  if(!state.sched) state.sched = profileSched();
+  var days = Object.keys(state.hist).map(Number).sort(function(a,b){return a-b;});
+  var valid = days.length && state.hist[days[days.length-1]] && state.hist[days[days.length-1]].moments;
+  if(!valid){ produceDay(1, state.sched); }
+  else { showDay(days[days.length-1]); }
+}
+
+// ---------- 事件绑定 ----------
+document.getElementById('goBtn').onclick = function () {
+  if (answered('B') < Math.ceil(TOTAL * .6)) {
+    alert('小丁这份至少填 6 成，才能采纳成档案哦～');
+    return;
+  }
+  state.prof = buildProfile(state.A, state.B);
+  showBanner();
+  renderAdopt();
+  showPhase('adopt');
+};
+function showShareCard(scroll) {
+  var bCode = enc(state.B);
+  document.getElementById('lcTitle').textContent = '把小丁的分享码发给小贺';
+  document.getElementById('lcDesc').textContent = '这串码里只有小丁的答案，不含小贺的任何信息。发给小贺，她在自己那边粘贴，就会把她上锁的答案和你的合并、生成聊天。';
+  document.getElementById('lcInput').value = baseURL() + '#b=' + bCode;
+  document.getElementById('lcCode').value = bCode;
+  document.getElementById('lcTip').textContent = '答案只藏在链接/分享码里，不上传任何服务器。微信里发这串分享码最稳妥；发链接也行，小贺点开即可合并。';
+  document.getElementById('linkcard').classList.add('on');
+  if (scroll !== false) document.getElementById('linkcard').scrollIntoView({
+    behavior: 'smooth',
+    block: 'center'
+  });
+}
+document.getElementById('shareBtn').onclick = function () {
+  return showShareCard();
+};
+document.getElementById('startSoloB').onclick = function () {
+  state.mode = 'soloB';
+  state.who = 'B';
+  state.phase = 'collect';
+  document.getElementById('linkcard').classList.remove('on');
+  save();
+  showBanner();
+  render();
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+};
+document.getElementById('toChat').onclick = enterChat;
+document.getElementById('toChat2').onclick = enterChat;
+document.getElementById('backCollect').onclick = function () {
+  showPhase('collect');
+  render();
+};
+document.getElementById('backAdopt').onclick = function () {
+  renderAdopt();
+  showPhase('adopt');
+};
+Array.prototype.forEach.call(document.querySelectorAll('.ivbtn'), function(b){
+  b.onclick = function(){ state.insView = b.getAttribute('data-v'); save(); renderInsert(); };
+});
+document.getElementById('insGo').onclick = insertLine;
+document.getElementById('relayGen').onclick = function(){
+  var code = encRelay();
+  document.getElementById('relayLink').value = baseURL() + '#c=' + code;
+  document.getElementById('relayCode').value = code;
+  document.getElementById('relayBox').classList.add('on');
+  document.getElementById('relayBox').scrollIntoView({behavior:'smooth',block:'center'});
+};
+document.getElementById('relayInGo').onclick = function(){
+  var v = document.getElementById('relayIn').value.trim();
+  if(!applyRelay(v)){ alert('接力码不对，请让 TA 复制完整的 v2 开头接力码发你～'); return; }
+  document.getElementById('relayIn').value = '';
+  document.getElementById('entryRelay').open = false;
+};
+document.getElementById('relayLinkCopy').onclick = function(){ return copyField(document.getElementById('relayLink'), document.getElementById('relayLinkCopy'), '复制链接'); };
+document.getElementById('relayCodeCopy').onclick = function(){ return copyField(document.getElementById('relayCode'), document.getElementById('relayCodeCopy'), '复制接力码'); };
+document.getElementById('nowBtn').onclick = function(){ state.curMoment=nowMoment(); save(); renderHero(); renderTimeline(); };
+document.getElementById('mPrev').onclick = function(){ state.curMoment=Math.max(0,state.curMoment-1); save(); renderHero(); renderTimeline(); };
+document.getElementById('mNext').onclick = function(){ state.curMoment=Math.min(MOMENTS.length-1,state.curMoment+1); save(); renderHero(); renderTimeline(); };
+document.getElementById('schedWork').onclick = function(){ state.sched=defaultSched(); save(); renderSched(); };
+document.getElementById('schedWeekend').onclick = function(){ state.sched=weekendSched(); save(); renderSched(); };
+document.getElementById('schedRand').onclick = function(){ state.sched=varySched(state.sched||defaultSched()); save(); renderSched(); };
+document.getElementById('schedApply').onclick = function(){ produceDay(state.viewDay||1, state.sched); };
+document.getElementById('nextBtn').onclick = function(){
+  var days=Object.keys(state.hist).map(Number);
+  var nd=days.length?Math.max.apply(null,days)+1:1;
+  var sc=varySched(state.sched||defaultSched());
+  produceDay(nd, sc);
+  window.scrollTo({top:0,behavior:'smooth'});
+};
+document.getElementById('replayBtn').onclick = function(){ produceDay(state.viewDay||1, state.sched); };
+function pick(a) {
+  return a[Math.floor(Math.random() * a.length)];
+}
+document.getElementById('lcCopy').onclick = function () {
+  return copyField(document.getElementById('lcInput'), document.getElementById('lcCopy'), '复制链接');
+};
+document.getElementById('lcCodeCopy').onclick = function () {
+  return copyField(document.getElementById('lcCode'), document.getElementById('lcCodeCopy'), '复制分享码');
+};
+document.getElementById('blCopy').onclick = function () {
+  return copyField(document.getElementById('blInput'), document.getElementById('blCopy'), '复制链接');
+};
+document.getElementById('blCodeCopy').onclick = function () {
+  return copyField(document.getElementById('blCode'), document.getElementById('blCodeCopy'), '复制分享码');
+};
+document.getElementById('dingCodeGo').onclick = function () {
+  var v = document.getElementById('dingCodeInput').value.trim();
+  var b = dec(v);
+  if (!b) {
+    alert('分享码不对，请让小丁复制完整的一串发你～');
+    return;
+  }
+  if (answered('A') < Math.ceil(TOTAL * 0.6)) {
+    alert('先填完你自己（小贺）这份，再补进小丁的答案哦～');
+    return;
+  }
+  state.B = b;
+  state.mode = 'local';
+  state.who = 'A';
+  state.prof = buildProfile(state.A, state.B);
+  document.getElementById('dingCodeInput').value = '';
+  document.getElementById('entryHe').open = false;
+  save();
+  showBanner();
+  renderAdopt();
+  showPhase('adopt');
+};
+document.getElementById('resetBtn').onclick = function () {
+  if (!confirm('清空答案与聊天记录，重新采集？')) return;
+  history.replaceState(null, '', baseURL());
+  state = {
+    A: {},
+    B: {},
+    who: 'A',
+    mode: 'local',
+    phase: 'collect',
+    prof: null,
+    day: 1,
+    hist: {},
+    viewDay: 1,
+    warm: .62,
+    status: {
+      A: '心情好',
+      B: '心情好'
+    },
+    eventIdx: 0,
+    sched: null,
+    curMoment: 10,
+    insView: 'A'
+  };
+  save();
+  showPhase('collect');
+  render();
+};
+
+// ---------- 启动 ----------
+try {
+  showBanner();
+  if (pendingRelay) {
+    if(!applyRelay(pendingRelay)){ showPhase('collect'); render(); }
+  } else if (state.phase === 'adopt' && state.prof) {
+    renderAdopt();
+    showPhase('adopt');
+  } else if (state.phase === 'chat' && state.prof) {
+    enterChat();
+  } else {
+    showPhase('collect');
+    render();
+    if (state.mode === 'local' && answered('A') >= Math.ceil(TOTAL * 0.6)) document.getElementById('entryHe').open = true;
+  }
+} catch (err) {
+  var eb = document.getElementById('banner');
+  if (eb) {
+    eb.className = 'banner on';
+    eb.innerHTML = '<b>页面加载遇到一点问题：</b>' + String(err && err.message ? err.message : err) + '。请把这行字截图发给智多星，我马上修。';
+  }
+}
+</script>
+</body>
+</html>
