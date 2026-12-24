@@ -260,6 +260,34 @@ textarea:focus{outline:none;border-color:var(--purple);background:#fff}
 .srow .cus{flex:1;min-width:0;border:1px solid var(--line);border-radius:7px;padding:5px 7px;font-size:12px;color:var(--ink);background:#fff;font-family:inherit;display:none}
 .srow.custom select{flex:0 0 96px}
 .srow.custom .cus{display:block}
+
+/* ===== 顶栏 tabs / 剧场空态 / AI 导演 / 视角参与 ===== */
+.tabs{display:flex;gap:6px;margin:16px 0 2px;flex-wrap:wrap}
+.tab{flex:1 1 150px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 10px;font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer;font-family:inherit}
+.tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+#noTheater{display:none}
+#stage.empty > *:not(#noTheater){display:none!important}
+#stage.empty > #noTheater{display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 22px;margin-top:18px}
+#noTheater h2{font-size:17px;margin:0 0 8px}
+#noTheater p{font-size:13px;color:var(--muted);margin:0 0 14px;line-height:1.85}
+.nt-btns{display:flex;gap:8px;flex-wrap:wrap}
+.ai{background:linear-gradient(180deg,#FFF 0,#F7F4FC 100%);border:1px solid #DFD5EF;border-radius:var(--radius);padding:16px 20px;margin-top:16px}
+.ai-h{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.ai-h h3{font-size:14px;margin:0 0 3px;color:#4B3B6E}
+.ai-h .sd{font-size:12px;color:#6C5F84;margin:0;max-width:560px;line-height:1.7}
+.ai-ops{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ai-badge{font-size:11px;border-radius:99px;padding:3px 9px;background:#EFEAF7;color:#6D5A96;border:1px solid #DCD3EC}
+.ai-badge.on{background:#EAF5EF;color:#2F6B55;border-color:#CBE3D8}
+.ai-cfg{display:none;margin-top:12px;padding-top:12px;border-top:1px dashed #DCD3EC}
+.ai-cfg.on{display:block}
+.ai-row{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.ai-row select,.ai-row input{flex:1;min-width:170px;border:1px solid #DCD3EC;border-radius:8px;padding:8px 10px;font-size:12px;color:var(--ink);background:#fff;font-family:inherit}
+.ai-cfg .small{font-size:11.5px;color:#6C5F84;margin:2px 0 0;line-height:1.7}
+.ai-act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.ai-act .small{font-size:11.5px;color:#6C5F84}
+.ins-status{font-size:11.5px;color:var(--purple);margin-top:7px;line-height:1.6}
+.ivbtn[data-v="watch"].on{background:var(--ink);border-color:var(--ink)}
+.ivbtn:disabled{opacity:.5;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -268,7 +296,7 @@ textarea:focus{outline:none;border-color:var(--purple);background:#fff}
   <div class="kicker">小贺 &amp;&amp; 小丁 · 内测玩法</div>
   <h1>先认识你俩，再看两个分身过日子</h1>
   <p class="lead">先各自回答一些关于自己、关于对方、关于你俩的问题；把两份答案合起来，捏出两个「你俩的复制品」，再看他们在平行时空里，照着真实的性格、习惯和小矛盾，一天天自然聊下去。</p>
-  <div class="note">内测原型：聊天由「你俩的真实答案 + 组合剧本」驱动，用来验证玩法和含蓄的调性，<b>不评价、不预测真人关系，也不给契合度或结局判定</b>。你俩的原始答案互相不可见，界面与分享链接里只出现提炼后的「分析后的你俩」；正式版才会接入大模型做真正自由对话。</div>
+  <div class="note">内测原型：聊天由「你俩的真实答案 + 组合剧本」驱动，用来验证玩法和含蓄的调性，<b>不评价、不预测真人关系，也不给契合度或结局判定</b>。你俩的原始答案互相不可见，界面与公开链接里只出现提炼后的「分析后的你俩」；现在就能在剧场里接上自己的大模型 API Key，让 AI 按每句话的进展现写对话。</div>
   <div class="steps">
     <span class="step on" id="st1">① 双人问答采集</span>
     <span class="step" id="st2">② 采纳成档案</span>
@@ -293,12 +321,12 @@ textarea:focus{outline:none;border-color:var(--purple);background:#fff}
     <p class="codehint">备份码只含小贺自己的答案、上锁不外发；存到微信收藏，以后不管换链接还是换设备，粘一次就全回来。</p>
   </details>
   <details class="codeentry" id="entryRelay">
-    <summary>收到 TA 发来的「共编接力码」？在这里载入同一天，一起补一句 / 调解 →</summary>
+    <summary>收到 TA 发来的「公开剧场链接 / 接力码」？在这里载入同一天，选视角参与 →</summary>
     <div class="cbody">
       <input id="relayIn" placeholder="粘贴 v2 开头接力码">
       <button class="btn sm" id="relayInGo">载入并共编</button>
     </div>
-    <p class="codehint">载入后你会看到和 TA 一模一样的那一天，默认切到对方分身视角，可以补一句或调解，再生成接力码发回去。不用先填问卷也能共编。</p>
+    <p class="codehint">载入后你会看到和 TA 一模一样的那一天、同一批对话，默认「只看不说」；想参与时先选站小贺还是小丁，再插一句或调解，然后生成新的公开剧场链接发回去。不用填问卷也能看、也能参与；链接里没有任何一方的原始答案。</p>
   </details>
   <details class="codeentry" id="entryDing">
     <summary>我是小丁 · 单独填我这份，填完生成发给小贺的分享码 →</summary>
@@ -310,6 +338,12 @@ textarea:focus{outline:none;border-color:var(--purple);background:#fff}
 </header>
 
 <div class="banner" id="banner"></div>
+
+<nav class="tabs" id="tabs">
+  <button class="tab" id="tabChat" data-t="chat" type="button">剧场 · 看聊天记录</button>
+  <button class="tab" id="tabAdopt" data-t="adopt" type="button">分析后的你俩</button>
+  <button class="tab" id="tabCollect" data-t="collect" type="button">我的问卷 · 答案上锁</button>
+</nav>
 
 <!-- 阶段1：问卷 -->
 <div id="collect">
@@ -370,14 +404,59 @@ textarea:focus{outline:none;border-color:var(--purple);background:#fff}
     </div>
   </div></div>
 
+  <div id="noTheater">
+    <h2>剧场还没开机</h2>
+    <p id="ntBody"></p>
+    <div class="nt-btns">
+      <button class="btn" id="ntEnter" type="button" style="display:none">进入剧场，让 AI 演今天 →</button>
+      <button class="btn ghost" id="ntCollect" type="button">去问卷 / 合并小丁的分享码</button>
+    </div>
+  </div>
+
+  <div class="ai" id="aiBox">
+    <div class="ai-h">
+      <div>
+        <h3>AI 导演 · 每句话按上下文现写</h3>
+        <p class="sd">不再从固定句子里抽：AI 会读完你俩的画像、此刻各自在干嘛、到上一句为止聊到哪，再写下一句；你以某一方视角插一句，对方会顺着你这句话当场接。额度走你自己的模型账户，按量计费。</p>
+      </div>
+      <div class="ai-ops">
+        <span class="ai-badge" id="aiState">未接模型</span>
+        <button class="btn ghost sm" id="aiCfgBtn" type="button">设置模型</button>
+      </div>
+    </div>
+    <div class="ai-cfg" id="aiCfg">
+      <div class="ai-row">
+        <select id="aiVendor">
+          <option value="deepseek">DeepSeek（推荐，便宜快）</option>
+          <option value="moonshot">Kimi / Moonshot</option>
+          <option value="qwen">通义千问（阿里百炼）</option>
+          <option value="silicon">硅基流动 SiliconFlow</option>
+          <option value="custom">自定义（OpenAI 兼容）</option>
+        </select>
+        <input id="aiModel" placeholder="模型名，如 deepseek-chat">
+      </div>
+      <div class="ai-row"><input id="aiBase" placeholder="接口地址（OpenAI 兼容的 /chat/completions）"></div>
+      <div class="ai-row">
+        <input id="aiKey" type="password" placeholder="API Key（只存在你这台设备，不进链接、不进仓库）">
+        <button class="btn sm" id="aiSave" type="button">保存并测试</button>
+      </div>
+      <p class="small" id="aiMsg">Key 只存在这台设备的浏览器里，不会随链接发给任何人；浏览器直连只支持放行跨域的接口（DeepSeek / Kimi / 通义千问 / SiliconFlow 可以，OpenAI 官方不行）。不接模型也能用本地引擎跑，但对话是预设句子拼的，会死板。</p>
+    </div>
+    <div class="ai-act">
+      <button class="btn" id="aiDay" type="button">▶ 让 AI 演今天</button>
+      <button class="btn ghost" id="aiStop" type="button" style="display:none">停下</button>
+      <span class="small" id="aiProg"></span>
+    </div>
+  </div>
+
   <div class="relay" id="relay">
     <div class="relay-h">
-      <div><h3>发链接共编 · 和 TA 看同一天</h3><p class="sd">补一句或调解一下，点一下生成「发给 TA 的链接」；TA 点开就是和你一模一样的一天、同一时刻，再以自己分身视角补一句回传。串行接力，不用同时在线，不用登录，也不用填问卷。</p></div>
-      <button class="btn sm" id="relayGen">生成发给 TA 的链接 →</button>
+      <div><h3>公开剧场链接 · 谁点开都能看同一天</h3><p class="sd">让 AI 演好、或插了几句之后，点右边生成「公开剧场链接」：TA 点开就是和你一模一样的这一天、同一时刻、同一批对话，默认先当观众；想参与时再选自己站小贺还是小丁，补一句 / 调解后生成新链接发回。链接只带分析画像和当天剧情，<b>带不走任何一方的 41 题原始答案</b>；双方答案都在各自设备上锁着。</p></div>
+      <button class="btn sm" id="relayGen">生成公开剧场链接 →</button>
     </div>
     <div class="relay-box" id="relayBox">
-      <p class="small" style="margin:0 0 8px"><b>把上面这条链接发给对方</b>：他点开就是你现在看到的这一天（同一时刻、同一批对话、同一份「分析后的你俩」）。他在那边补一句 / 调解后，再点一次生成链接发回给你，你打开就接上了。链接只带这一天和画像，<b>不带 41 题原始答案</b>。</p>
-      <div class="linkbox"><input id="relayLink" readonly><button class="btn sm" id="relayLinkCopy">复制链接</button></div>
+      <p class="small" style="margin:0 0 8px"><b>把上面这条链接发给对方</b>（微信文字最稳）：他点开先看到和你一样的一天，但只能说「只看不说」；参与时自己在页面里点「小贺视角 / 小丁视角」，就能以那个分身的口吻补一句，AI 会当场接话。他改完再生成一条公开剧场链接发回，你打开就接上了。</p>
+      <div class="linkbox"><input id="relayLink" readonly><button class="btn sm" id="relayLinkCopy">复制公开链接</button></div>
       <div class="linkbox"><input id="relayCode" readonly><button class="btn ghost sm" id="relayCodeCopy">复制接力码（备用）</button></div>
     </div>
   </div>
@@ -415,15 +494,17 @@ textarea:focus{outline:none;border-color:var(--purple);background:#fff}
   </div>
 
   <div class="insbar" id="insbar">
-    <div class="ins-h">站在分身视角，替这一刻补一句 <span>共编接力 · 不评判真人</span></div>
+    <div class="ins-h">参与这一句 · 先选你要站谁的视角 <span>AI 会顺着你补的这句，让 TA 当场接话</span></div>
     <div class="ins-row">
       <div class="ins-view">
-        <button class="ivbtn on" data-v="A">小贺视角</button>
-        <button class="ivbtn" data-v="B">小丁视角</button>
+        <button class="ivbtn on" data-v="A" type="button">小贺视角</button>
+        <button class="ivbtn" data-v="B" type="button">小丁视角</button>
+        <button class="ivbtn" data-v="watch" type="button">只看不说</button>
       </div>
       <input id="insInput" placeholder="写给 TA 的一句话…">
-      <button class="btn sm" id="insGo">插入这一刻</button>
+      <button class="btn sm" id="insGo" type="button">插入这一刻</button>
     </div>
+    <div class="ins-status" id="insStatus"></div>
   </div>
 
   <div class="tl">
@@ -954,6 +1035,10 @@ function answered(who) {
     return typeof v === 'number'; // 单选选第 0 项也算已答
   }).length;
 }
+// 小丁交来的是「人设底片」（分类化，不含原文）时，也算已交齐
+function bCount() {
+  return isDigest(state.B) ? TOTAL : answered('B');
+}
 
 // ---------- 问卷渲染 ----------
 function render() {
@@ -1012,7 +1097,7 @@ function updateBar() {
   document.getElementById('pct').textContent = pct + '%';
   document.getElementById('pfill').style.width = pct + '%';
   document.getElementById('progA').textContent = answered('A') + ' / ' + TOTAL + ' 题';
-  document.getElementById('progB').textContent = answered('B') + ' / ' + TOTAL + ' 题';
+  document.getElementById('progB').textContent = (isDigest(state.B) ? TOTAL : answered('B')) + ' / ' + TOTAL + ' 题';
   var bA = document.querySelector('.wbtn[data-who="A"]'),
     bB = document.querySelector('.wbtn[data-who="B"]');
   bA.classList.toggle('on', state.who === 'A');
@@ -1021,7 +1106,7 @@ function updateBar() {
   bA.classList.toggle('locked', state.mode === 'soloB' || state.mode === 'a' || state.mode === 'relay');
   bB.classList.toggle('locked', state.mode === 'local' || state.mode === 'relay');
   var who = state.who === 'A' ? '小贺' : '小丁';
-  document.getElementById('dockInfo').innerHTML = '当前：<b>' + who + '</b> · 已答 ' + answered('A') + ' + ' + answered('B') + ' 题' + (state.mode === 'local' ? '（小贺的答案已上锁，仅存本机）' : '') + (state.mode === 'soloB' ? '（小丁单独填写）' : '') + (state.mode === 'a' ? '（小贺的答案已封存）' : '') + (state.mode === 'relay' ? '（共编 TA 发来的这一天，看不到 TA 的原始答案）' : '');
+  document.getElementById('dockInfo').innerHTML = '当前：<b>' + who + '</b> · 已答 ' + answered('A') + ' + ' + bCount() + ' 题' + (isDigest(state.B) ? '（小丁交的是人设底片，不含原文）' : '') + (state.mode === 'local' ? '（小贺的答案已上锁，仅存本机）' : '') + (state.mode === 'soloB' ? '（小丁单独填写）' : '') + (state.mode === 'a' ? '（小贺的答案已封存）' : '') + (state.mode === 'relay' ? '（共编 TA 发来的这一天，看不到 TA 的原始答案）' : '');
   var sb = document.getElementById('shareBtn'),
     gb = document.getElementById('goBtn');
   var lc = document.getElementById('linkcard'),
@@ -1239,54 +1324,94 @@ function descOf(w, a) {
   }
   return { name: name, p1: p1, p2: p2, m: mode, nk: nk, ck: ck, w: wt };
 }
+function isDigest(x) {
+  return !!(x && typeof x === 'object' && x._d === 1 && x.q && x.q.length === 6);
+}
+function sceneLabOf(h) {
+  if (!h) return -1;
+  if (hasWord(h, ['饭', '吃', '做饭', '菜', '外卖', '早餐', '夜宵'])) return 0;
+  if (hasWord(h, ['晚安', '聊', '消息', '电话', '语音', '视频', '打字'])) return 1;
+  if (hasWord(h, ['路', '接', '送', '伞', '雨', '地铁', '公交', '等'])) return 2;
+  if (hasWord(h, ['礼物', '花', '惊喜', '买', '快递'])) return 3;
+  if (hasWord(h, ['抱', '牵', '手', '靠', '陪', '摸头'])) return 4;
+  return 5;
+}
+function clashLabsOf(ct) {
+  var out = [];
+  if (hasWord(ct, ['异地', '距离', '见不到', '见不', '不在身边'])) out.push(0);
+  if (hasWord(ct, ['忙', '加班', '时间', '工作', '节奏'])) out.push(1);
+  if (hasWord(ct, ['消息', '回', '冷', '不理', '敷衍', '电话'])) out.push(2);
+  if (hasWord(ct, ['性格', '脾气', '急', '慢', '主动', '表达', '话少', '话多'])) out.push(3);
+  if (hasWord(ct, ['钱', '消费', '花', '习惯', '家务', '生活'])) out.push(4);
+  return out;
+}
+function wishLabOf(a) {
+  var e = openAnswerObj(a, '走到什么样的结局');
+  var q24 = a[24], lab = -1;
+  if (q24 === 0 || hasWord(e, ['细水长流', '稳定', '稳稳', '平淡', '长久', '踏实'])) lab = 0;
+  else if (q24 === 1 || hasWord(e, ['热闹', '热烈', '一直'])) lab = 1;
+  else if (q24 === 2 || hasWord(e, ['更好', '成长', '进步', '一起变'])) lab = 2;
+  else if (q24 === 3 || hasWord(e, ['顺其自然', '随缘', '不预设'])) lab = 3;
+  else if (q24 === 4 || hasWord(e, ['不敢', '没想', '不知道'])) lab = 4;
+  else if (e) lab = 0;
+  return lab;
+}
+// 把一个人的 41 题压成「人设底片」：只留分类化后的相处特征，不含任何一句原文、也不含逐题选项
+function digestOf(who, a) {
+  if (isDigest(a)) return a;
+  a = a || {};
+  var d = descOf(who, a);
+  var sc = [], si = sceneLabOf(openAnswerObj(a, '心里一动'));
+  if (si >= 0) sc.push(si);
+  var cl = clashLabsOf(openAnswerObj(a, '最大的矛盾和差异'));
+  var wi = [], wl = wishLabOf(a);
+  if (wl >= 0) wi.push(wl);
+  return {
+    _d: 1, v: 1,
+    q: [d.p1, d.p2, d.m, d.nk, d.ck, d.w],
+    act: a[18] || 0,
+    hurt: a[16] || 0,
+    sc: sc, cl: cl, wi: wi
+  };
+}
 function buildCmp(A, B) {
   A = A || {}; B = B || {};
-  var da = descOf('A', A), db = descOf('B', B);
-  var acts = (A[18] || 0) | (B[18] || 0);
+  var da, db;
+  if (isDigest(A)) da = { p1: A.q[0], p2: A.q[1], m: A.q[2], nk: A.q[3], ck: A.q[4], w: A.q[5] };
+  else da = descOf('A', A);
+  if (isDigest(B)) db = { p1: B.q[0], p2: B.q[1], m: B.q[2], nk: B.q[3], ck: B.q[4], w: B.q[5] };
+  else db = descOf('B', B);
+  var acts = (isDigest(A) ? (A.act || 0) : (A[18] || 0)) | (isDigest(B) ? (B.act || 0) : (B[18] || 0));
   var tg = [];
   if (acts & 1) tg.push(0);
   if (acts & ((1 << 1) | (1 << 3))) tg.push(1);
   if (acts & ((1 << 2) | (1 << 4) | (1 << 6) | (1 << 7))) tg.push(2);
   if (acts & ((1 << 5) | (1 << 8))) tg.push(3);
   if (!tg.length) tg.push(4);
-  var scenes = [];
+  var scenes = [], clashes = [], hurts = [], wishes = [];
   function pushIdx(arr, x) { for (var k = 0; k < arr.length; k++) if (arr[k] === x) return; arr.push(x); }
-  [A, B].forEach(function (a) {
-    var h = openAnswerObj(a, '心里一动');
-    if (!h) return;
-    var lab = 5;
-    if (hasWord(h, ['饭', '吃', '做饭', '菜', '外卖', '早餐', '夜宵'])) lab = 0;
-    else if (hasWord(h, ['晚安', '聊', '消息', '电话', '语音', '视频', '打字'])) lab = 1;
-    else if (hasWord(h, ['路', '接', '送', '伞', '雨', '地铁', '公交', '等'])) lab = 2;
-    else if (hasWord(h, ['礼物', '花', '惊喜', '买', '快递'])) lab = 3;
-    else if (hasWord(h, ['抱', '牵', '手', '靠', '陪', '摸头'])) lab = 4;
-    pushIdx(scenes, lab);
-  });
-  var clashes = [], hurts = [];
-  var ct = openAnswerObj(A, '最大的矛盾和差异') + ' ' + openAnswerObj(B, '最大的矛盾和差异');
-  if (hasWord(ct, ['异地', '距离', '见不到', '见不', '不在身边'])) pushIdx(clashes, 0);
-  if (hasWord(ct, ['忙', '加班', '时间', '工作', '节奏'])) pushIdx(clashes, 1);
-  if (hasWord(ct, ['消息', '回', '冷', '不理', '敷衍', '电话'])) pushIdx(clashes, 2);
-  if (hasWord(ct, ['性格', '脾气', '急', '慢', '主动', '表达', '话少', '话多'])) pushIdx(clashes, 3);
-  if (hasWord(ct, ['钱', '消费', '花', '习惯', '家务', '生活'])) pushIdx(clashes, 4);
+  var side = [A, B], s, i;
+  for (s = 0; s < 2; s++) {
+    var x = side[s];
+    if (isDigest(x)) {
+      for (i = 0; i < (x.sc || []).length; i++) pushIdx(scenes, x.sc[i]);
+      for (i = 0; i < (x.cl || []).length; i++) pushIdx(clashes, x.cl[i]);
+      for (i = 0; i < (x.wi || []).length; i++) pushIdx(wishes, x.wi[i]);
+    } else {
+      var lab = sceneLabOf(openAnswerObj(x, '心里一动'));
+      if (lab >= 0) pushIdx(scenes, lab);
+      var cl = clashLabsOf(openAnswerObj(x, '最大的矛盾和差异'));
+      for (i = 0; i < cl.length; i++) pushIdx(clashes, cl[i]);
+      var wl = wishLabOf(x);
+      if (wl >= 0) pushIdx(wishes, wl);
+    }
+  }
+  clashes.sort(function (a, b) { return a - b; });
   if (!clashes.length) pushIdx(clashes, 1);
-  var hurt = (A[16] | B[16]) || 0;
+  var hurt = (isDigest(A) ? (A.hurt || 0) : (A[16] || 0)) | (isDigest(B) ? (B.hurt || 0) : (B[16] || 0));
   if (hurt & ((1 << 0) | (1 << 1))) pushIdx(hurts, 0);
   if (hurt & (1 << 2)) pushIdx(hurts, 1);
   if (hurt & (1 << 4)) pushIdx(hurts, 2);
-  var wishes = [];
-  [A, B].forEach(function (a) {
-    var e = openAnswerObj(a, '走到什么样的结局');
-    var q24 = a[24];
-    var lab = -1;
-    if (q24 === 0 || hasWord(e, ['细水长流', '稳定', '稳稳', '平淡', '长久', '踏实'])) lab = 0;
-    else if (q24 === 1 || hasWord(e, ['热闹', '热烈', '一直'])) lab = 1;
-    else if (q24 === 2 || hasWord(e, ['更好', '成长', '进步', '一起变'])) lab = 2;
-    else if (q24 === 3 || hasWord(e, ['顺其自然', '随缘', '不预设'])) lab = 3;
-    else if (q24 === 4 || hasWord(e, ['不敢', '没想', '不知道'])) lab = 4;
-    else if (e) lab = 0;
-    if (lab >= 0) pushIdx(wishes, lab);
-  });
   return {
     q: [da.p1, da.p2, da.m, da.nk, da.ck, da.w],
     w: [db.p1, db.p2, db.m, db.nk, db.ck, db.w],
@@ -1379,7 +1504,7 @@ function buildProfile(A, B) {
   return state.prof;
 }
 function renderAdopt() {
-  if (!state.an && state.A && state.B && (answered('A') >= Math.ceil(TOTAL * 0.6) || answered('B') >= Math.ceil(TOTAL * 0.6))) {
+  if (!state.an && state.A && state.B && (answered('A') >= Math.ceil(TOTAL * 0.6) || bCount() >= Math.ceil(TOTAL * 0.6))) {
     try { buildProfile(state.A, state.B); } catch (e) {}
   }
   var an = state.an || (state.prof && state.prof.an);
@@ -1784,7 +1909,8 @@ function applyRelay(code){
   state.warm = state.hist[day].warm;
   state.viewDay = day;
   state.day = day;
-  state.insView = (o.by === 'A') ? 'B' : 'A';
+  var ownHere = answered('A') >= Math.ceil(TOTAL * 0.6) || answered('B') >= Math.ceil(TOTAL * 0.6);
+  state.insView = ownHere ? ((o.by === 'A') ? 'B' : 'A') : 'watch';
   state.curMoment = nowMoment();
   var hadOwn = answered('A') >= Math.ceil(TOTAL * 0.6) || answered('B') >= Math.ceil(TOTAL * 0.6);
   if(!hadOwn){
@@ -1991,7 +2117,7 @@ document.getElementById('goBtn').onclick = function () {
     alert('先填完你自己（小贺）这份哦～');
     return;
   }
-  if (answered('B') < Math.ceil(TOTAL * .6)) {
+  if (bCount() < Math.ceil(TOTAL * .6)) {
     alert('小丁这份至少填 6 成，才能一起分析哦～');
     return;
   }
@@ -2001,12 +2127,13 @@ document.getElementById('goBtn').onclick = function () {
   showPhase('adopt');
 };
 function showShareCard(scroll) {
-  var bCode = enc(state.B);
-  document.getElementById('lcTitle').textContent = '把小丁的分享码发给小贺';
-  document.getElementById('lcDesc').textContent = '这串码里只有小丁的答案，不含小贺的任何信息。发给小贺，她在自己那边粘贴，就会把她上锁的答案和你的合并、生成聊天。';
+  var bOut = isDigest(state.B) ? state.B : digestOf('B', state.B);
+  var bCode = enc(bOut);
+  document.getElementById('lcTitle').textContent = '把小丁的人设底片码发给小贺';
+  document.getElementById('lcDesc').textContent = '这串码里只有小丁的「人设底片」——分类化后的表达方式、依恋、冲突习惯、相处偏好，不含他的任何一句原文，也不含 41 题逐题答案。发给小贺，她在自己那边粘贴，就会把她上锁的答案和这份底片合并，生成「分析后的你俩」和聊天。';
   document.getElementById('lcInput').value = baseURL() + '#b=' + bCode;
   document.getElementById('lcCode').value = bCode;
-  document.getElementById('lcTip').textContent = '答案只藏在链接/分享码里，不上传任何服务器。微信里发这串分享码最稳妥；发链接也行，小贺点开即可合并。';
+  document.getElementById('lcTip').textContent = '底片码比原来的答案码短得多，微信发文字最稳；答案只留在各自设备上，谁也看不到对方的原文。';
   document.getElementById('linkcard').classList.add('on');
   if (scroll !== false) document.getElementById('linkcard').scrollIntoView({
     behavior: 'smooth',
@@ -2185,6 +2312,693 @@ try {
     eb.innerHTML = '<b>页面加载遇到一点问题：</b>' + String(err && err.message ? err.message : err) + '。请把这行字截图发给智多星，我马上修。';
   }
 }
+</script>
+<script>
+// ===== 扩展：AI 导演 · 公开剧场 · 视角参与 =====
+(function () {
+  var AI_KEY_STORE = 'couple_ai_cfg_v1';
+  var AI_VENDORS = {
+    deepseek: { n: 'DeepSeek（推荐，便宜快）', base: 'https://api.deepseek.com/chat/completions', model: 'deepseek-chat' },
+    moonshot: { n: 'Kimi / Moonshot', base: 'https://api.moonshot.cn/v1/chat/completions', model: 'moonshot-v1-8k' },
+    qwen: { n: '通义千问（阿里百炼）', base: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions', model: 'qwen-plus' },
+    silicon: { n: '硅基流动 SiliconFlow', base: 'https://api.siliconflow.cn/v1/chat/completions', model: 'Qwen/Qwen2.5-7B-Instruct' },
+    custom: { n: '自定义（OpenAI 兼容）', base: '', model: '' }
+  };
+  var AI_VIBES = [
+    '平常的一天，不冷不热',
+    '话比平时多一点，分享欲旺',
+    '有点黏人，想多确认对方还在',
+    '两个人都有点累，话少但想被陪着',
+    '心情好，爱逗对方'
+  ];
+  var aiBusy = false, aiStopFlag = false, aiXhr = null, aiStatusTimer = null;
+
+  function aiCfg() {
+    try {
+      var raw = localStorage.getItem(AI_KEY_STORE);
+      var o = raw ? JSON.parse(raw) : null;
+      if (o && o.base && o.model) return o;
+    } catch (e) {}
+    return null;
+  }
+  function aiReady() {
+    var c = aiCfg();
+    return !!(c && c.key);
+  }
+  function aiPost(messages, cb, opts) {
+    opts = opts || {};
+    var cfg = aiCfg();
+    if (!cfg || !cfg.key) { cb('还没配置模型 Key'); return null; }
+    var xhr;
+    try { xhr = new XMLHttpRequest(); } catch (e) { cb('当前浏览器不支持网络请求'); return null; }
+    var done = false;
+    function fin(err, txt) {
+      if (done) return;
+      done = true;
+      cb(err, txt);
+    }
+    try {
+      xhr.open('POST', cfg.base, true);
+      xhr.setRequestHeader('Content-Type', 'application/json');
+      xhr.setRequestHeader('Authorization', 'Bearer ' + cfg.key);
+      xhr.timeout = opts.timeout || 60000;
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState !== 4) return;
+        if (xhr.status >= 200 && xhr.status < 300) {
+          try {
+            var d = JSON.parse(xhr.responseText);
+            var c = d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
+            if (!c) { fin('模型没有返回内容'); return; }
+            fin(null, String(c));
+          } catch (e) { fin('返回格式不对：' + String(e.message || e)); }
+        } else if (xhr.status === 0) {
+          fin('网络错误、被浏览器跨域拦截，或连接被中断');
+        } else {
+          var msg = 'HTTP ' + xhr.status;
+          try {
+            var er = JSON.parse(xhr.responseText);
+            if (er && er.error) msg += ' · ' + (er.error.message || (typeof er.error === 'string' ? er.error : JSON.stringify(er.error)));
+            else if (er && er.message) msg += ' · ' + er.message;
+          } catch (e2) {}
+          fin(msg);
+        }
+      };
+      xhr.onerror = function () { fin('网络错误或被浏览器跨域拦截（确认该平台允许浏览器直连）'); };
+      xhr.ontimeout = function () { fin('请求超时'); };
+      xhr.send(JSON.stringify({
+        model: cfg.model,
+        messages: messages,
+        temperature: opts.temperature == null ? 0.95 : opts.temperature,
+        max_tokens: opts.max_tokens || 900
+      }));
+    } catch (e) { fin(String(e.message || e)); return null; }
+    return xhr;
+  }
+  function aiExtractJSON(txt) {
+    if (!txt) return null;
+    var s = String(txt).replace(/```json/gi, '```').replace(/```/g, '').trim();
+    var tries = [s];
+    var a = s.indexOf('{'), b = s.lastIndexOf('}');
+    if (a >= 0 && b > a) tries.push(s.slice(a, b + 1));
+    var c = s.indexOf('['), d = s.lastIndexOf(']');
+    if (c >= 0 && d > c) tries.push(s.slice(c, d + 1));
+    for (var i = 0; i < tries.length; i++) {
+      try {
+        var o = JSON.parse(tries[i]);
+        if (o && typeof o === 'object') return o;
+      } catch (e) {}
+    }
+    return null;
+  }
+  function normWho(w) {
+    w = String(w == null ? '' : w).trim();
+    if (w === 'A' || w === 'a' || w === '小贺' || w === '贺' || w === '贺贺') return 'A';
+    if (w === 'B' || w === 'b' || w === '小丁' || w === '丁' || w === '丁丁') return 'B';
+    if (/^(?:小贺|贺)/.test(w)) return 'A';
+    if (/^(?:小丁|丁)/.test(w)) return 'B';
+    return '';
+  }
+  function aiParseLines(txt) {
+    var lines = String(txt == null ? '' : txt).split(/\r?\n/);
+    var out = [];
+    for (var i = 0; i < lines.length && out.length < 10; i++) {
+      var mm = lines[i].match(/^\s*(?:[-*•]\s*)?["“]?(小贺|小丁|贺|丁|A|B)["”]?\s*[:：]\s*(.+)$/);
+      if (!mm) continue;
+      var who = normWho(mm[1]);
+      var text = String(mm[2]).replace(/^[\s"'“”‘’]+|[\s"'“”‘’]+$/g, '');
+      if (who && text) out.push({ who: who, text: text });
+    }
+    return out.length ? out : null;
+  }
+  function aiParseMsgs(txt) {
+    var o = aiExtractJSON(txt);
+    var arr = null;
+    if (o) {
+      if (o instanceof Array) arr = o;
+      else if (o.msgs instanceof Array) arr = o.msgs;
+      else if (o.messages instanceof Array) arr = o.messages;
+      else if (o.chat instanceof Array) arr = o.chat;
+    }
+    var out = [];
+    if (arr) {
+      for (var i = 0; i < arr.length && out.length < 10; i++) {
+        var x = arr[i];
+        if (x == null) continue;
+        var who = '', text = '';
+        if (typeof x === 'string') {
+          var mm = x.match(/^\s*(小贺|小丁|贺|丁|A|B)\s*[:：]\s*(.+)$/);
+          if (mm) { who = normWho(mm[1]); text = mm[2]; }
+          else continue;
+        } else {
+          who = normWho(x.who != null ? x.who : (x.name != null ? x.name : (x.role != null ? x.role : x.speaker)));
+          text = x.text != null ? x.text : (x.content != null ? x.content : '');
+        }
+        text = String(text == null ? '' : text).replace(/^[\s"'“”‘’]+|[\s"'“”‘’]+$/g, '');
+        if (who && text) out.push({ who: who, text: text });
+      }
+    }
+    if (out.length) return out;
+    // 模型没按 JSON 输出时，退一步按「小贺：……」逐行解析
+    return aiParseLines(txt);
+  }
+  function aiPersonaBrief() {
+    var an = state.an || (state.prof && state.prof.an);
+    if (!an || !an.pa || !an.pb) return '（画像还没生成，先按普通情侣的日常写）';
+    var out = [];
+    out.push('【小贺】' + an.pa.r + '；表达：' + an.pa.e + '；安全感：' + an.pa.n + '；压力下：' + an.pa.c + '；最需要：' + an.pa.w);
+    out.push('【小丁】' + an.pb.r + '；表达：' + an.pb.e + '；安全感：' + an.pb.n + '；压力下：' + an.pb.c + '；最需要：' + an.pb.w);
+    out.push('【你俩的相处底色】');
+    for (var i = 0; i < (an.lines || []).length; i++) out.push('- ' + an.lines[i]);
+    if (an.fr && an.fr.length) out.push('容易硌到的地方：' + an.fr.join('；'));
+    if (an.gl && an.gl.length) out.push('心动的场景：' + an.gl.join('；'));
+    if (an.cz && an.cz.length) out.push('对以后的方向：' + an.cz.join('；'));
+    return out.join('\n');
+  }
+  function aiSystemPrompt() {
+    return '你是「平行时空」小剧场的导演，替两个 AI 分身写微信聊天记录。只写聊天内容，不写旁白，不解释。\n\n' +
+      aiPersonaBrief() + '\n\n' +
+      '写作铁律：\n' +
+      '1. 这是微信聊天：每条 2~30 字，短、口语、有呼吸感；可以连发两三条、可以抢话、可以只回「嗯」「哈哈」「？」；别像轮流背台词，也别写成散文或段子。\n' +
+      '2. 两人此刻各自有自己的事：严格按给到的「正在干嘛」写——在忙的人只能抽空短回，闲的人可以多说，别像面对面长谈。\n' +
+      '3. 不许复述画像或设定里的话，不许说「根据分析」「作为一个 AI」之类。\n' +
+      '4. 含蓄克制：不说「我爱你」「永远」这类大字眼；用具体的小事、反问、停顿、留白表达在意；emoji 克制，别每条都带。\n' +
+      '5. 有来有往、有生活气：可以吐槽、撒娇、分享刚才看到的小事、追问对方；不要永远一个语气。\n' +
+      '6. 只有 23:30 这一刻可以出现「晚安」；白天不许说晚安、不许说去睡。\n' +
+      '7. 只输出 JSON，不要 markdown 代码块，不要任何解释文字。';
+  }
+  function aiContextTail(rec, uptoIdx) {
+    var arr = [], i, j;
+    for (i = 0; i <= uptoIdx && i < rec.moments.length; i++) {
+      var m = rec.moments[i];
+      for (j = 0; j < m.msgs.length; j++) {
+        var x = m.msgs[j];
+        arr.push(x.time + ' ' + (x.who === 'A' ? '小贺' : '小丁') + '：' + x.text +
+          (x.ins ? '（这句是' + (x.ins === 'A' ? '小贺' : '小丁') + '本人以分身视角补的）' : ''));
+      }
+    }
+    if (arr.length > 16) arr = arr.slice(arr.length - 16);
+    return arr.join('\n');
+  }
+  function aiMomentTail(m) {
+    var arr = [];
+    for (var j = 0; j < m.msgs.length; j++) {
+      var x = m.msgs[j];
+      arr.push(x.time + ' ' + (x.who === 'A' ? '小贺' : '小丁') + '：' + x.text);
+    }
+    if (arr.length > 12) arr = arr.slice(arr.length - 12);
+    return arr.join('\n');
+  }
+  function aiMomentPrompt(rec, i, day, vibeText) {
+    var m = rec.moments[i];
+    var lines = [];
+    lines.push('今天是第 ' + day + ' 天，整体状态：' + vibeText + '。');
+    lines.push('此刻 ' + m.t + '「' + m.name + '」：');
+    lines.push('- 小贺正在「' + m.A.k + '」：' + m.A.par + (m.A.where ? '（在' + m.A.where + '）' : ''));
+    lines.push('- 小丁正在「' + m.B.k + '」：' + m.B.par + (m.B.where ? '（在' + m.B.where + '）' : ''));
+    var prev = i > 0 ? aiContextTail(rec, i - 1) : '';
+    lines.push(prev ? '今天到这一刻之前已经聊过（只当上下文，别重复原句）：\n' + prev : '今天到这一刻之前还没聊过。');
+    if (i === 12) {
+      lines.push('要求：这是今天的收尾（23:30 睡前），只写互道晚安、把情绪收住的 2~3 条，短一点，别再开新话题。');
+      lines.push('输出 JSON：{"msgs":[{"who":"A或B","text":"..."}],"friction":false}');
+    } else {
+      lines.push('要求：只写这一刻的聊天，0~8 条（都在忙、或一方很忙时可以只有 0~2 条；都闲下来可以聊得多些）。');
+      if (i >= 5) {
+        lines.push('如果这一刻两人话赶话有点小别扭/拧着（最多一两次，不要刻意闹），把 friction 设为 true，让对话停在有点梗着的地方；否则 friction 为 false。');
+      }
+      lines.push('输出 JSON：{"msgs":[{"who":"A或B","text":"..."}],"friction":false}');
+    }
+    return lines.join('\n');
+  }
+  function appendAIMsgs(m, list) {
+    if (!list || !list.length) return;
+    var base = timeCode(m.t);
+    var lastM = m.msgs.length ? timeCode(m.msgs[m.msgs.length - 1].time) : base;
+    var cur = Math.max(base, lastM);
+    for (var k = 0; k < list.length && k < 10; k++) {
+      cur += 1 + Math.floor(Math.random() * 3);
+      var t = timeText(Math.min(cur, 23 * 60 + 59));
+      m.msgs.push({ who: list[k].who, text: list[k].text, time: t });
+    }
+  }
+  function recHasMsgs(rec) {
+    if (!rec || !rec.moments) return false;
+    for (var i = 0; i < rec.moments.length; i++) if (rec.moments[i].msgs && rec.moments[i].msgs.length) return true;
+    return false;
+  }
+  function countMsgs(rec) {
+    var n = 0;
+    if (!rec || !rec.moments) return 0;
+    for (var i = 0; i < rec.moments.length; i++) n += (rec.moments[i].msgs ? rec.moments[i].msgs.length : 0);
+    return n;
+  }
+  function hasAnyHist() {
+    if (!state.hist) return false;
+    for (var k in state.hist) if (Object.prototype.hasOwnProperty.call(state.hist, k)) {
+      var r = state.hist[k];
+      if (r && r.moments && r.moments.length) return true;
+    }
+    return false;
+  }
+
+  // ---------- UI 小工具 ----------
+  function setAIProg(t) {
+    var el = document.getElementById('aiProg');
+    if (el) el.textContent = t || '';
+  }
+  function setAIMsg(t) {
+    var el = document.getElementById('aiMsg');
+    if (el) el.textContent = t || '';
+  }
+  function setInsStatus(t) {
+    var el = document.getElementById('insStatus');
+    if (!el) return;
+    el.textContent = t || '';
+    if (aiStatusTimer) { try { clearTimeout(aiStatusTimer); } catch (e) {} aiStatusTimer = null; }
+    if (t) aiStatusTimer = setTimeout(function () { var e2 = document.getElementById('insStatus'); if (e2) e2.textContent = ''; }, 6000);
+  }
+  function updateAIUI() {
+    var badge = document.getElementById('aiState');
+    var dayBtn = document.getElementById('aiDay');
+    var stopBtn = document.getElementById('aiStop');
+    if (!badge || !dayBtn) return;
+    var cfg = aiCfg();
+    if (cfg && cfg.key) {
+      badge.textContent = '已接 ' + (cfg.model.length > 20 ? cfg.model.slice(0, 20) + '…' : cfg.model);
+      badge.className = 'ai-badge on';
+    } else {
+      badge.textContent = '未接模型 · 点右侧设置';
+      badge.className = 'ai-badge';
+    }
+    dayBtn.disabled = aiBusy;
+    dayBtn.textContent = aiBusy ? 'AI 导演正在写…' : '▶ 让 AI 演今天';
+    if (stopBtn) stopBtn.style.display = aiBusy ? '' : 'none';
+  }
+  function fillVendor(v, onlyWhenEmpty) {
+    var p = AI_VENDORS[v] || AI_VENDORS.deepseek;
+    var b = document.getElementById('aiBase'), m = document.getElementById('aiModel');
+    if (!b || !m) return;
+    if (!onlyWhenEmpty || !b.value) b.value = p.base || '';
+    if (!onlyWhenEmpty || !m.value) m.value = p.model || '';
+  }
+  function cfgLoadUI() {
+    var cfg = aiCfg();
+    var sel = document.getElementById('aiVendor');
+    if (!sel) return;
+    var v = (cfg && cfg.vendor && AI_VENDORS[cfg.vendor]) ? cfg.vendor : 'deepseek';
+    sel.value = v;
+    if (cfg) {
+      document.getElementById('aiBase').value = cfg.base || '';
+      document.getElementById('aiModel').value = cfg.model || '';
+      document.getElementById('aiKey').value = cfg.key || '';
+    } else {
+      fillVendor(v, false);
+    }
+    updateAIUI();
+  }
+  function saveAICfg() {
+    var vendor = document.getElementById('aiVendor').value;
+    var base = (document.getElementById('aiBase').value || '').trim();
+    var model = (document.getElementById('aiModel').value || '').trim();
+    var key = (document.getElementById('aiKey').value || '').trim();
+    if (!base || !model || !key) { setAIMsg('三样都要填：接口地址、模型名、API Key。'); return; }
+    try {
+      localStorage.setItem(AI_KEY_STORE, JSON.stringify({ vendor: vendor, base: base, model: model, key: key }));
+    } catch (e) { setAIMsg('本机存储写不进去（隐私模式？），换个浏览器试试。'); return; }
+    setAIMsg('正在测试连接…');
+    var badge = document.getElementById('aiState');
+    if (badge) { badge.textContent = '连接中…'; badge.className = 'ai-badge'; }
+    aiPost([{ role: 'user', content: '只回复两个字：在呢' }], function (err, txt) {
+      if (err) { setAIMsg('测试失败：' + err); updateAIUI(); return; }
+      setAIMsg('接通了 ✓ 模型回复：' + String(txt).replace(/\s+/g, ' ').slice(0, 30));
+      updateAIUI();
+    }, { max_tokens: 16, temperature: 0, timeout: 30000 });
+  }
+  function stopAI() {
+    aiStopFlag = true;
+    try { if (aiXhr && aiXhr.abort) aiXhr.abort(); } catch (e) {}
+    aiBusy = false;
+    aiXhr = null;
+    updateAIUI();
+    setAIProg('已停下 · 已写的时刻保留');
+    var dn = document.getElementById('dayNum');
+    if (dn) dn.innerHTML = '第 ' + (state.viewDay || 1) + ' 天 <span>已停下 · 还没演完</span>';
+  }
+
+  // ---------- AI 演一整天 ----------
+  function aiGenerateDay(day, sched) {
+    day = day || 1;
+    if (!aiReady()) {
+      var cfgBox = document.getElementById('aiCfg');
+      if (cfgBox) cfgBox.classList.add('on');
+      setAIMsg('先选一个模型、填上 API Key，保存后才能让 AI 演。');
+      alert('先点「设置模型」填上 API Key，才能让 AI 实时写对话～');
+      return;
+    }
+    if (aiBusy) { alert('AI 还在写，等它写完这一刻～'); return; }
+    var oldRec = state.hist[day];
+    if (oldRec && recHasMsgs(oldRec)) {
+      if (!confirm('让 AI 重新演第 ' + day + ' 天？会覆盖这一天的对话。')) return;
+    }
+    var sc = sched || state.sched || defaultSched();
+    state.sched = sc;
+    var moments = [];
+    for (var i = 0; i < MOMENTS.length; i++) {
+      var mA = actOf(sc.A[i]), mB = actOf(sc.B[i]);
+      moments.push({ i: i, t: MOMENTS[i].t, name: MOMENTS[i].name, A: mA, B: mB, msgs: [], friction: false, resolved: false });
+    }
+    var rec = { moments: moments, sched: sc, friction: false, frictionMoment: -1, resolved: false, warm: state.warm, ai: true, day: day };
+    state.hist[day] = rec;
+    state.viewDay = day;
+    state.day = day;
+    state.curMoment = 0;
+    save();
+    renderSched();
+    renderHero();
+    renderTimeline();
+    renderHist();
+    refreshTheaterEmpty();
+    var dn = document.getElementById('dayNum');
+    if (dn) dn.innerHTML = '第 ' + day + ' 天 <span>AI 导演正在逐刻写…</span>';
+    aiBusy = true;
+    aiStopFlag = false;
+    updateAIUI();
+    setAIProg('准备开拍…');
+
+    function finish() {
+      aiBusy = false;
+      aiXhr = null;
+      state.curMoment = nowMoment();
+      state.warm = rec.friction ? Math.max(0.25, state.warm - 0.03) : Math.min(0.95, state.warm + 0.03);
+      save();
+      renderHero();
+      renderTimeline();
+      renderHist();
+      updateAIUI();
+      var dn2 = document.getElementById('dayNum');
+      if (dn2) dn2.innerHTML = '第 ' + day + ' 天 <span>AI 实时导演 · 共 ' + countMsgs(rec) + ' 条</span>';
+    }
+    function step(idx) {
+      if (aiStopFlag) { aiBusy = false; aiXhr = null; updateAIUI(); return; }
+      if (idx >= MOMENTS.length) {
+        setAIProg('这一天写完了 ✓ 共 ' + countMsgs(rec) + ' 条对话');
+        finish();
+        return;
+      }
+      var m = rec.moments[idx];
+      state.curMoment = idx;
+      renderHero();
+      setAIProg('AI 正在写 ' + (idx + 1) + '/' + MOMENTS.length + ' · ' + m.t + ' ' + m.name + '…');
+      var vibe = AI_VIBES[(day - 1) % AI_VIBES.length];
+      aiXhr = aiPost([
+        { role: 'system', content: aiSystemPrompt() },
+        { role: 'user', content: aiMomentPrompt(rec, idx, day, vibe) }
+      ], function (err, txt) {
+        if (aiStopFlag) { aiBusy = false; aiXhr = null; updateAIUI(); return; }
+        if (err) {
+          aiBusy = false;
+          aiXhr = null;
+          updateAIUI();
+          if (idx === 0) {
+            if (oldRec && recHasMsgs(oldRec)) {
+              state.hist[day] = oldRec;
+              state.viewDay = day;
+              state.curMoment = nowMoment();
+              save();
+              renderSched(); renderHero(); renderTimeline(); renderHist();
+            } else {
+              if (state.hist[day] === rec) delete state.hist[day];
+              save();
+              renderHist();
+              refreshTheaterEmpty();
+            }
+          }
+          setAIProg('AI 导演卡在「' + m.t + ' ' + m.name + '」：' + err);
+          alert('AI 导演暂停了：' + err + '\n' + (idx > 0 ? '已经写好的 ' + idx + '/' + MOMENTS.length + ' 个时刻保留着。' : '这一天还没动。') + '检查模型设置后再点「让 AI 演今天」。');
+          return;
+        }
+        var o = aiExtractJSON(txt) || {};
+        var list = aiParseMsgs(txt);
+        if (idx === MOMENTS.length - 1 && !list) {
+          list = [{ who: 'A', text: '晚安呀，睡啦' }, { who: 'B', text: '晚安，做个好梦' }];
+        }
+        appendAIMsgs(m, list || []);
+        if (o.friction && idx >= 5 && idx <= 11 && !rec.friction && list && list.length) {
+          rec.friction = true;
+          rec.frictionMoment = idx;
+          m.friction = true;
+        }
+        save();
+        renderHero();
+        renderTimeline();
+        renderHist();
+        aiXhr = null;
+        setTimeout(function () { step(idx + 1); }, 150);
+      }, { max_tokens: 520, temperature: 0.95 });
+    }
+    step(0);
+  }
+
+  // ---------- 参与：选视角补一句 → AI 当场接话 ----------
+  function aiReactToInsert(day, i, who, text) {
+    var rec = state.hist[day];
+    if (!rec) return;
+    var m = rec.moments[i];
+    if (!m) return;
+    var other = who === 'A' ? 'B' : 'A';
+    var otherName = other === 'A' ? '小贺' : '小丁';
+    var lines = [];
+    lines.push('这是微信聊天的即时续写，不是重写。');
+    lines.push('此刻 ' + m.t + '「' + m.name + '」：');
+    lines.push('- 小贺正在「' + m.A.k + '」：' + m.A.par + (m.A.where ? '（在' + m.A.where + '）' : ''));
+    lines.push('- 小丁正在「' + m.B.k + '」：' + m.B.par + (m.B.where ? '（在' + m.B.where + '）' : ''));
+    lines.push('本刻聊天进展（最后一条夹注是真人本人以分身视角补的）：\n' + aiContextTail(rec, i));
+    lines.push('要求：先由' + otherName + '针对最后那句「' + text + '」真实地回应（别用万能敷衍句，要接住这句话的具体意思）；然后两人可以自然再聊 0~3 句，别重复前面说过的话；如果' + otherName + '此刻在忙，就短回或说稍后。');
+    lines.push('只输出 JSON：{"msgs":[{"who":"A或B","text":"..."}]}');
+    aiBusy = true;
+    updateAIUI();
+    setInsStatus(otherName + '正在读你这句话…');
+    aiXhr = aiPost([
+      { role: 'system', content: aiSystemPrompt() },
+      { role: 'user', content: lines.join('\n') }
+    ], function (err, txt) {
+      aiBusy = false;
+      aiXhr = null;
+      updateAIUI();
+      if (err) { setInsStatus('AI 没接上：' + err); return; }
+      var list = aiParseMsgs(txt) || [];
+      if (!list.length) { setInsStatus('AI 这次没写出可用的句子，再试一次？'); return; }
+      if (list[0].who === who) {
+        list.unshift({ who: other, text: other === 'A' ? '嗯？我在，你说' : '嗯？我听着呢' });
+      }
+      appendAIMsgs(m, list);
+      save();
+      renderTimeline();
+      renderHero();
+      renderHist();
+      setInsStatus('已接上 ✓');
+    }, { max_tokens: 360, temperature: 0.95 });
+  }
+
+  // ---------- 覆盖原函数 ----------
+  function syncTabs(ph) {
+    var ids = { collect: 'tabCollect', adopt: 'tabAdopt', chat: 'tabChat' };
+    for (var k in ids) if (Object.prototype.hasOwnProperty.call(ids, k)) {
+      var el = document.getElementById(ids[k]);
+      if (el) el.classList.toggle('on', k === ph);
+    }
+  }
+  function refreshTheaterEmpty() {
+    var stage = document.getElementById('stage');
+    if (!stage) return;
+    var has = hasAnyHist();
+    stage.classList.toggle('empty', !has);
+    if (has) return;
+    var body = document.getElementById('ntBody');
+    var enterBtn = document.getElementById('ntEnter');
+    var collectBtn = document.getElementById('ntCollect');
+    if (!body) return;
+    var aN = answered('A'), bN = bCount(), need = Math.ceil(TOTAL * 0.6);
+    var text = '', canEnter = false;
+    if (state.an) {
+      text = '画像已经就绪，只差开演：点下面按钮，让 AI 导演从第 1 天第一刻开始，照着此刻俩人在干嘛，一句一句写今天。';
+      canEnter = true;
+    } else if (state.mode === 'relay') {
+      text = '这份链接里还没有剧情。可以回「我的问卷」看看自己的答案，或让小贺再生成一次公开剧场链接。';
+    } else if (aN >= need && bN < need) {
+      text = '小贺的答案已上锁（只在这台设备）。还差小丁：让他打开同一个链接，点顶部「我是小丁 · 单独填我这份」；填完把分享码发你，你在顶部「我是小贺 · 补进小丁的答案」粘一次，合并后就能来剧场。';
+    } else if (bN >= need && aN < need) {
+      text = '本机已有小丁的答案。还差小贺：打开同一个链接填完她那份（答案上锁），或让小丁的分享码回到小贺的设备上合并。';
+    } else if (aN >= need && bN >= need) {
+      text = '两份答案都在本机了。点「分析后的你俩」→「采纳我俩的信息」，生成画像后回剧场开演。';
+    } else {
+      text = '两份答案还没填完：你俩各自打开同一个链接，填自己那份（答案各自上锁、互不可见）；小丁填完把分享码发小贺合并，小贺就能来这里看聊天、发公开剧场链接。';
+    }
+    body.textContent = text;
+    if (enterBtn) enterBtn.style.display = canEnter ? '' : 'none';
+    if (collectBtn) collectBtn.style.display = canEnter ? 'none' : '';
+  }
+  function goTab(t) {
+    if (t === 'collect') { showPhase('collect'); render(); return; }
+    if (t === 'adopt') {
+      if (state.an) { renderAdopt(); showPhase('adopt'); }
+      else {
+        alert('还差一步：需要你俩都填好、并合并成「分析后的你俩」，才有画像。');
+        showPhase('collect'); render();
+      }
+      return;
+    }
+    var days = [];
+    for (var k in state.hist) if (Object.prototype.hasOwnProperty.call(state.hist, k)) days.push(Number(k));
+    days.sort(function (a, b) { return a - b; });
+    showPhase('chat');
+    refreshTheaterEmpty();
+    if (days.length) {
+      var last = days[days.length - 1];
+      if (state.hist[last] && state.hist[last].moments) showDay(last);
+    }
+  }
+
+  var __origShowPhase = showPhase;
+  showPhase = function (ph) {
+    __origShowPhase(ph);
+    try { syncTabs(ph); refreshTheaterEmpty(); updateBar(); } catch (e) {}
+  };
+
+  var __origRenderInsert = renderInsert;
+  renderInsert = function () {
+    __origRenderInsert();
+    var v = state.insView || 'A';
+    var inp = document.getElementById('insInput');
+    var go = document.getElementById('insGo');
+    var watching = (v === 'watch' || v === '');
+    if (inp) {
+      inp.disabled = watching;
+      inp.placeholder = watching ? '先选 小贺 / 小丁 视角，才能插一句' :
+        (v === 'A' ? '以小贺的口吻，写给 TA 一句…' : '以小丁的口吻，写给 TA 一句…');
+    }
+    if (go) go.disabled = watching;
+  };
+
+  insertLine = function () {
+    if (aiBusy) { alert('AI 正在想下一句，等它说完再接～'); return; }
+    if (!state.insView || state.insView === 'watch') {
+      alert('先在上面选你要站谁的视角：小贺 还是 小丁');
+      return;
+    }
+    var text = (document.getElementById('insInput').value || '').trim();
+    if (!text) { alert('先写一句话再插入哦～'); return; }
+    var rec = state.hist[state.viewDay];
+    if (!rec) { alert('还没有聊天记录，先让 AI 演一天～'); return; }
+    var m = rec.moments[state.curMoment];
+    if (!m) return;
+    var who = state.insView;
+    var lastM = m.msgs.length ? timeCode(m.msgs[m.msgs.length - 1].time) : timeCode(m.t);
+    var cur = Math.min(lastM + 2, 23 * 60 + 59);
+    m.msgs.push({ who: who, text: text, time: timeText(cur), ins: who });
+    document.getElementById('insInput').value = '';
+    save();
+    renderTimeline();
+    renderHero();
+    if (aiReady()) {
+      aiReactToInsert(state.viewDay, state.curMoment, who, text);
+    } else {
+      setInsStatus('已插入。配好「AI 导演」后，TA 会顺着这句当场接话。');
+    }
+  };
+
+  var __origProduceDay = produceDay;
+  produceDay = function (day, sched) {
+    if (aiReady()) {
+      aiGenerateDay(day || 1, sched || state.sched || defaultSched());
+      return;
+    }
+    __origProduceDay(day, sched);
+  };
+
+  var __origEnterChat = enterChat;
+  enterChat = function () {
+    var hasProf = !!(state.an || (state.prof && state.prof.pa));
+    if (!hasProf) { showPhase('chat'); return; }
+    __origEnterChat();
+    refreshTheaterEmpty();
+  };
+  var __origResolveFriction = resolveFriction;
+  resolveFriction = function (doIt) {
+    var tl = state.hist[state.viewDay];
+    if (!tl) return;
+    if (!aiReady()) { __origResolveFriction(doIt); return; }
+    if (aiBusy) { alert('等这一句写完～'); return; }
+    var idx = tl.frictionMoment;
+    var rec = tl.moments[idx];
+    if (!rec) { tl.resolved = true; save(); renderTimeline(); return; }
+    var lines = [];
+    lines.push('这是闹别扭之后的和解续写。');
+    lines.push('此刻 ' + rec.t + '「' + rec.name + '」：小贺正在「' + rec.A.k + '」(' + rec.A.par + ')；小丁正在「' + rec.B.k + '」(' + rec.B.par + ')。');
+    lines.push('刚才的对话：\n' + aiMomentTail(rec));
+    if (doIt) {
+      lines.push('旁观的人悄悄递了一句话当台阶：「' + pick(MEDIATE) + '」。请写 2~4 条对话：两人借着这个台阶慢慢软下来、把话说开；别肉麻，别讲大道理，别一下就和好如初，留一点真实的余味。');
+    } else {
+      lines.push('没有人插手。请写 1~3 条对话：两人自己缓一缓，气氛松了一点，但可能还有点没说完的；不要旁白。');
+    }
+    lines.push('只输出 JSON：{"msgs":[{"who":"A或B","text":"..."}]}');
+    aiBusy = true;
+    updateAIUI();
+    setAIProg('AI 正在写和解那几句…');
+    aiXhr = aiPost([
+      { role: 'system', content: aiSystemPrompt() },
+      { role: 'user', content: lines.join('\n') }
+    ], function (err, txt) {
+      aiBusy = false;
+      aiXhr = null;
+      updateAIUI();
+      setAIProg('');
+      if (err) {
+        alert('AI 没写出来：' + err + '，先用本地引擎接上。');
+        __origResolveFriction(doIt);
+        return;
+      }
+      var list = aiParseMsgs(txt) || [];
+      if (!list.length) { __origResolveFriction(doIt); return; }
+      appendAIMsgs(rec, list);
+      tl.resolved = true;
+      state.warm = Math.min(0.95, state.warm + (doIt ? 0.05 : 0.02));
+      save();
+      renderTimeline();
+      renderHero();
+      renderHist();
+    }, { max_tokens: 320, temperature: 0.9 });
+  };
+
+  // ---------- 事件绑定 ----------
+  document.getElementById('tabChat').onclick = function () { goTab('chat'); };
+  document.getElementById('tabAdopt').onclick = function () { goTab('adopt'); };
+  document.getElementById('tabCollect').onclick = function () { goTab('collect'); };
+  document.getElementById('ntCollect').onclick = function () { goTab('collect'); };
+  document.getElementById('ntEnter').onclick = function () { enterChat(); };
+  document.getElementById('toChat').onclick = function () { enterChat(); };
+  document.getElementById('toChat2').onclick = function () { enterChat(); };
+  document.getElementById('insGo').onclick = function () { insertLine(); };
+  document.getElementById('aiCfgBtn').onclick = function () {
+    var box = document.getElementById('aiCfg');
+    if (box) box.classList.toggle('on');
+  };
+  document.getElementById('aiVendor').onchange = function () { fillVendor(this.value, false); };
+  document.getElementById('aiSave').onclick = saveAICfg;
+  document.getElementById('aiDay').onclick = function () {
+    aiGenerateDay(state.viewDay || 1, state.sched || defaultSched());
+  };
+  document.getElementById('aiStop').onclick = stopAI;
+
+  // ---------- 启动 ----------
+  try {
+    cfgLoadUI();
+    syncTabs(state.phase || 'collect');
+    refreshTheaterEmpty();
+    renderInsert();
+    updateAIUI();
+  } catch (e) {}
+})();
+
 </script>
 </body>
 </html>
