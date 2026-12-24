@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>平行时空 · 他俩的聊天记录</title>
+<style>
+:root{
+  --bg:#FCFAF8; --card:#FFFFFF; --pink:#B56576; --pink-d:#9A4F60; --pink-l:#FBF1F2;
+  --purple:#8E7BB5; --purple-l:#F3F0F9; --ink:#2F2A2B; --muted:#6E6468; --line:#EDE5E3;
+  --ok:#3F7D69; --ok-l:#EDF5F1; --warn:#C4833B; --warn-l:#FBF3E8; --radius:12px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+  font-size:14px;line-height:1.7;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px 140px}
+header{padding:40px 0 24px;border-bottom:1px solid var(--line)}
+.kicker{font-size:12px;letter-spacing:2px;color:var(--pink);font-weight:600}
+h1{font-size:27px;margin:10px 0 10px;font-weight:700;letter-spacing:-.4px}
+.lead{color:var(--muted);font-size:14px;margin:0;max-width:680px}
+.note{margin-top:14px;font-size:12.5px;background:var(--pink-l);border-left:3px solid var(--pink);
+  padding:10px 14px;border-radius:0 8px 8px 0;color:var(--pink-d)}
+
+.sec{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px 22px;margin-top:20px}
+.sec h2{font-size:16px;margin:0 0 4px;font-weight:700}
+.sec .sd{font-size:12.5px;color:var(--muted);margin:0 0 16px}
+.person{margin-bottom:18px}
+.person:last-of-type{margin-bottom:6px}
+.pname{font-size:13.5px;font-weight:700;color:var(--pink-d);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.pname i{width:10px;height:10px;border-radius:50%;background:var(--pink);display:inline-block}
+.pname.b i{background:var(--purple)}
+.pname.b{color:var(--purple)}
+.dim{display:flex;align-items:center;gap:10px;margin-bottom:9px;flex-wrap:wrap}
+.dim-l{font-size:12px;color:var(--muted);min-width:64px}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#FDFBF9;border-radius:99px;padding:5px 13px;
+  font-size:12.5px;color:var(--muted);cursor:pointer;transition:.12s}
+.chip:hover{border-color:#E6C3CB}
+.chip.on{background:var(--pink-l);border-color:var(--pink);color:var(--pink-d);font-weight:600}
+.person.b .chip.on{background:var(--purple-l);border-color:var(--purple);color:var(--purple)}
+.btn{border:none;background:var(--pink);color:#fff;border-radius:9px;padding:10px 20px;
+  font-size:13.5px;font-weight:600;cursor:pointer;transition:.12s}
+.btn:hover{background:var(--pink-d)}
+.btn.ghost{background:#fff;color:var(--pink-d);border:1px solid #E6C3CB}
+.btn.ghost:hover{background:var(--pink-l)}
+.btn.sm{padding:7px 14px;font-size:12.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.center{text-align:center;margin-top:18px}
+
+/* day bar */
+.stage{display:none}
+.stage.on{display:block}
+.daybar{position:sticky;top:0;z-index:10;background:rgba(252,250,248,.95);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);padding:12px 0;margin-bottom:6px}
+.daybar-in{max-width:760px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.daynum{font-size:15px;font-weight:700}
+.daynum span{color:var(--muted);font-size:12px;font-weight:400;margin-left:8px}
+.dayops{display:flex;gap:8px}
+
+/* status + event */
+.ctx{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 20px;margin-top:16px}
+.ctx-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.ctx-row:last-child{margin-bottom:0}
+.ctx-l{font-size:12px;color:var(--muted);min-width:64px;padding-top:5px}
+.st-group{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.st-chip{border:1px solid var(--line);background:#FDFBF9;border-radius:8px;padding:5px 11px;
+  font-size:12px;color:var(--muted);cursor:pointer;transition:.12s}
+.st-chip:hover{border-color:#E6C3CB}
+.st-chip.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.st-chip.b.on{background:var(--purple);border-color:var(--purple)}
+.evtxt{font-size:13px;color:var(--ink);flex:1;min-width:160px}
+.evtxt b{color:var(--pink-d)}
+.evtxt .esub{color:var(--muted);font-size:12px}
+
+/* chat */
+.chat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 18px 22px;margin-top:16px}
+.chat-h{text-align:center;font-size:11.5px;color:var(--muted);margin-bottom:16px;letter-spacing:.5px}
+.msg{display:flex;gap:9px;margin-bottom:13px;align-items:flex-start}
+.msg.me{flex-direction:row-reverse}
+.av{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:#fff;background:var(--pink);margin-top:2px}
+.msg.me .av{background:var(--purple)}
+.bub{max-width:76%;display:flex;flex-direction:column}
+.msg.me .bub{align-items:flex-end}
+.mname{font-size:10.5px;color:var(--muted);margin-bottom:3px;padding:0 3px}
+.bt{background:#F7F2F0;border-radius:10px 10px 10px 3px;padding:8px 12px;font-size:13.5px;color:var(--ink);
+  line-height:1.65;white-space:pre-wrap}
+.msg.me .bt{background:var(--purple-l);border-radius:10px 10px 3px 10px}
+.btime{font-size:10px;color:#A99FA2;margin-top:3px;padding:0 3px}
+.sys{text-align:center;font-size:11.5px;color:var(--warn);background:var(--warn-l);
+  border-radius:99px;padding:5px 14px;margin:12px auto;width:fit-content}
+
+/* mediation */
+.mediate{background:var(--warn-l);border:1px solid #F0DCBE;border-radius:var(--radius);
+  padding:16px 20px;margin-top:14px;display:none}
+.mediate.on{display:block}
+.mediate h3{font-size:14px;margin:0 0 4px;color:var(--warn)}
+.mediate p{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+.mbtns{display:flex;gap:9px;flex-wrap:wrap}
+.mbtn{border:1px solid #E8C99B;background:#fff;color:var(--warn);border-radius:9px;
+  padding:8px 15px;font-size:12.5px;cursor:pointer;font-weight:600}
+.mbtn:hover{background:#FFF8EC}
+
+/* history */
+.hist{margin-top:20px}
+.hist-h{font-size:12px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.hist-list{display:flex;gap:7px;flex-wrap:wrap}
+.hbtn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;
+  font-size:12px;color:var(--muted);cursor:pointer}
+.hbtn.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.hbtn .tag{font-size:10px;opacity:.8;margin-left:4px}
+.foot{margin-top:26px;font-size:11.5px;color:var(--muted);line-height:1.7}
+.tipbar{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);
+  border-top:1px solid var(--line);padding:11px 20px;z-index:20;display:none}
+.tipbar.on{display:block}
+.tipbar-in{max-width:760px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tipbar .t{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">PARALLEL TIMELINE · 内测玩法</div>
+  <h1>平行时空 · 他俩的聊天记录</h1>
+  <p class="lead">两个按你俩性格底色捏出来的分身，在另一个时空里自己过日子。你不用替他们决定结局，只要偶尔来看看：今天聊了什么，有没有闹别扭，要不要搭把手。</p>
+  <div class="note">这是内测原型：对话由「性格底色 + 当天状态 + 日常事件」组合生成，用来验证「围观聊天记录 / 闹小矛盾 / 出手调解」这个玩法和含蓄的调性对不对，<b>不是对真人关系的判断或预测</b>。正式版才会接入大模型做真正自由对话。</div>
+</header>
+
+<!-- 开局：性格底色 -->
+<div class="sec" id="setup">
+  <h2>先给两个分身定底色</h2>
+  <p class="sd">各挑 4 个最像你俩的选项。底色越准，他们的对话越像平时能聊到的话题。（完整 53 题档案后续可直接导入这里）</p>
+  <div id="profForm"></div>
+  <div class="center"><button class="btn" id="startBtn">进入平行时空 →</button></div>
+</div>
+
+<!-- 平行时空主视图 -->
+<div class="stage" id="stage">
+  <div class="daybar"><div class="daybar-in">
+    <div class="daynum" id="dayNum">第 1 天 <span>他们的日常</span></div>
+    <div class="dayops">
+      <button class="btn ghost sm" id="replayBtn">重看今天</button>
+      <button class="btn sm" id="nextBtn">过一天 →</button>
+    </div>
+  </div></div>
+
+  <div class="ctx">
+    <div class="ctx-row"><div class="ctx-l">小贺今天</div><div class="st-group" id="stA"></div></div>
+    <div class="ctx-row"><div class="ctx-l">小丁今天</div><div class="st-group" id="stB"></div></div>
+    <div class="ctx-row"><div class="ctx-l">今天发生</div><div class="evtxt" id="evBox"></div>
+      <button class="btn ghost sm" id="evBtn">换个事</button></div>
+  </div>
+
+  <div class="chat">
+    <div class="chat-h" id="chatH">—— 聊天记录 ——</div>
+    <div id="msgs"></div>
+  </div>
+
+  <div class="mediate" id="mediate">
+    <h3>他俩好像有点小别扭</h3>
+    <p id="medDesc">要不要搭把手，还是先不插手，看他们自己缓？</p>
+    <div class="mbtns">
+      <button class="mbtn" id="medDo">替他们递一句话</button>
+      <button class="mbtn" id="medNo">不插手，看他们自己消化</button>
+    </div>
+  </div>
+
+  <div class="hist">
+    <div class="hist-h"><span>往日记录（点某天回看）</span><span id="histCount"></span></div>
+    <div class="hist-list" id="histList"></div>
+  </div>
+
+  <div class="foot">
+    说明：分身不会给出「契合度 / 分手概率 / 判词」，也不走向某个固定结局——他们只是照着底色、状态和当天的小事，一天天自然聊下去。偶尔的别扭和和解，都是这段平行生活的样子。<br>
+    <span id="resetWrap">想重新捏底色：<button class="btn ghost sm" id="resetBtn" style="margin-left:6px">回到设置</button></span>
+  </div>
+</div>
+</div>
+
+<div class="tipbar" id="tipbar"><div class="tipbar-in">
+  <div class="t" id="tipTxt"></div>
+  <button class="btn sm" id="tipNext">过一天 →</button>
+</div></div>
+
+<script>if(!Object.assign){Object.assign=function(t){for(var i=1;i<arguments.length;i++){var s=arguments[i];if(s)for(var k in s)if(Object.prototype.hasOwnProperty.call(s,k))t[k]=s[k];}return t;};}
+function _callSpread(a, e, l) { return a.apply(e, l); }
+function _toConsumableArray(t) { var m = _iterableToArray(t); return m === t ? _arrayLikeToArray(t) : m || _unsupportedIterableToArray(t) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(t, e) { if (t) { if ("string" == typeof t) return _arrayLikeToArray(t, e); var o = {}.toString.call(t).slice(8, -1); return "Object" === o && t.constructor && (o = t.constructor.name), "Map" === o || "Set" === o ? Array.from(t) : "Arguments" === o || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? _arrayLikeToArray(t, e) : void 0; } }
+function _iterableToArray(r) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { for (var t, o = [], a = e.call(r); !(t = a.next()).done;) o.push(t.value); return o; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+var KEY = 'couple_parallel_v1';
+var DIMS = [{
+  k: 'expr',
+  l: '表达',
+  a: ['含蓄', '直球'],
+  b: ['含蓄', '直球']
+}, {
+  k: 'attach',
+  l: '安全感',
+  a: ['心里有数', '需要确认'],
+  b: ['心里有数', '需要确认']
+}, {
+  k: 'space',
+  l: '相处节奏',
+  a: ['爱黏着', '要留白'],
+  b: ['爱黏着', '要留白']
+}, {
+  k: 'conflict',
+  l: '闹别扭时',
+  a: ['当场说开', '先冷一冷'],
+  b: ['当场说开', '先冷一冷']
+}];
+var STATES = ['上班中', '在忙', '打游戏', '有点累', '心情好', '约会了', '出差', '懒得动'];
+var EVENTS = [{
+  t: '便利店的第二杯半价',
+  s: '路过顺手带了一杯',
+  open: ['路过那家店，第二杯半价，就顺手带了一杯', '今天楼下便利店居然在搞第二杯半价'],
+  side: ['我记着你爱喝的那个口味', '也没别的事，就是想到你了']
+}, {
+  t: '下班撞上一场雨',
+  s: '没带伞，站在檐下',
+  open: ['突然下大了，我站在便利店檐下', '这雨下得也太突然了'],
+  side: ['伞在包里，可惜只够一个人', '要不要我打车过来接你']
+}, {
+  t: '加班到很晚',
+  s: '工位只剩一盏灯',
+  open: ['今天可能要晚一会儿，办公室就剩我了', '这栋楼陆续都熄灯了'],
+  side: ['别等我吃饭', '路上慢点，到家说一声']
+}, {
+  t: '打了一局很久的游戏',
+  s: '耳机一戴就忘了时间',
+  open: ['刚那局打得太上头了，一抬头都这个点', '再赢一把就下线，结果又开了一把'],
+  side: ['赢了吗', '你先忙，我不急']
+}, {
+  t: '刷到一张旧照片',
+  s: '翻相册翻到去年',
+  open: ['刚才翻相册，翻到去年那张，愣了一下', '你看这个，是不是那次'],
+  side: ['那时候还真挺傻的', '时间过得比想的快']
+}, {
+  t: '周末睡到自然醒',
+  s: '窗帘缝里一道光',
+  open: ['醒了好一会儿了，没舍得起来', '今天哪儿也不想去，就这样挺好'],
+  side: ['要不起床给你煮点什么', '就这么待着也挺好']
+}, {
+  t: '一起做了顿简单的饭',
+  s: '厨房有点乱',
+  open: ['冰箱里就剩这些，凑合煮了一锅', '盐好像放多了一点'],
+  side: ['我来洗碗吧', '下次我掌勺']
+}, {
+  t: '通勤地铁上',
+  s: '人挤人，戴着耳机',
+  open: ['末班还挺挤，刚找到个角落', '车上信号时好时坏'],
+  side: ['到站跟我说一声', '别坐过站了']
+}, {
+  t: '看了部安静的电影',
+  s: '散场时天已经黑了',
+  open: ['片子不吵，但看完心里有点满', '最后那个镜头我看了两遍'],
+  side: ['下次还一起看吗', '你哭没']
+}, {
+  t: '阳台的衣服还没收',
+  s: '起风了',
+  open: ['起风了，我阳台衣服还没收', '你那边也降温了吧'],
+  side: ['记得加件外套', '别光顾着美']
+}, {
+  t: '朋友临时约了局',
+  s: '有点犹豫要不要去',
+  open: ['他们喊我晚上出去，我还没回', '去吧，就是回来可能晚'],
+  side: ['玩得开心点', '要不要我到时候去接你']
+}, {
+  t: '路过一家老店',
+  s: '还开着，灯没变',
+  open: ['那家店居然还开着，招牌都没换', '还记得上次咱俩在这吃过'],
+  side: ['改天再去一次', '位置和以前一样']
+}, {
+  t: '身体有点不舒服',
+  s: '早早躺下了',
+  open: ['今天头有点沉，先躺会儿', '好像有点着凉了'],
+  side: ['多喝点热水', '别硬撑，早点睡']
+}, {
+  t: '收到一份小东西',
+  s: '没署名，猜了半天',
+  open: ['桌上多了个盒子，谁送的呀', '拆开才发现是上次提过的那个'],
+  side: ['还挺有心', '猜到是谁了没']
+}];
+
+// 含蓄话术库：按状态改变说话方式
+var REPLY_BY_STATE = {
+  '上班中': ['嗯嗯，我这会儿在开会，晚点回你', '刚没看手机，现在才有空', '先忙啦，中午再说'],
+  '在忙': ['等我一下手头这点', '稍等，马上就好', '我先弄完这个'],
+  '打游戏': ['等下等下，这局没打完', '稍等，快结束了', '嗯…刚没顾上看'],
+  '有点累': ['今天有点累，话都不太想说', '躺平了，别嫌我闷', '脑子有点转不动了'],
+  '心情好': ['哈哈今天心情不错', '一看到你消息就笑了', '今天什么都顺'],
+  '约会了': ['就在旁边呢，还发消息', '抬头就能看见你', '今天真好'],
+  '出差': ['高铁上，信号断断续续', '酒店窗子对着马路，有点吵', '在外面，晚上再好好聊'],
+  '懒得动': ['今天整个人都不想动', '窝着呢，哪也不去', '让我再瘫一会儿']
+};
+var NEED_CONFIRM = ['你刚才那句是…不太高兴吗', '怎么突然安静了', '是不是我哪句话说错了', '在吗？感觉你有点淡'];
+var ASSURE = ['没有呀，就是随便说说', '想多啦，我好好的', '就是有点忙，不是冲你', '别多想，真没事'];
+var SPACE_LINE = ['我先自己待一会儿，等下找你', '不是不想理你，就想安静下', '晚点再聊，别生气'];
+var CLING_LINE = ['怎么不说话了，在干嘛呀', '想你了，什么时候有空', '你忙完记得找我一下'];
+var CONFLICT_SAY = ['刚才我语气有点重，不是那个意思', '我想了想，其实是我急了', '有话还是说开吧，憋着难受'];
+var CONFLICT_COOL = ['……', '我先不说了，冷静一下', '过会儿再聊吧'];
+var MEDIATE_LINE = ['哎，其实俩人谁也没往心里去，就是都等对方先开口', '我刚那句说得也不好，算啦，别别扭了', '要不要晚上一起吃个饭，慢慢说'];
+var SELF_HEAL = ['……过了一会儿', '你刚那句话，我想了想，是我多想了', '算了，也没那么大事，找你说话吧', '刚去倒了杯水，气顺了点'];
+var state = {
+  prof: null,
+  day: 1,
+  hist: {},
+  viewDay: 1,
+  warm: .6,
+  nextId: 1,
+  status: {
+    A: '心情好',
+    B: '心情好'
+  },
+  eventIdx: 0
+};
+try {
+  var s = JSON.parse(localStorage.getItem(KEY));
+  if (s && s.prof) state = Object.assign(state, s);
+} catch (e) {}
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+function pick(arr, r) {
+  return arr[Math.floor((r === undefined ? Math.random() : r) * arr.length)];
+}
+function rnd() {
+  return Math.random();
+}
+function profOf(who) {
+  return state.prof ? state.prof[who] : {};
+}
+function has(who, k, v) {
+  return profOf(who)[k] === v;
+}
+
+// 生成某一天的聊天记录，返回 {msgs, friction, event, status, time}
+function genDay(day, forceEventIdx) {
+  var A = profOf('A'),
+    B = profOf('B');
+  var stA = state.status.A,
+    stB = state.status.B;
+  var ei = (forceEventIdx === undefined ? Math.floor(Math.random() * EVENTS.length) : forceEventIdx) % EVENTS.length;
+  var ev = EVENTS[ei];
+  var busy = function busy(s) {
+    return ['上班中', '在忙', '打游戏', '出差', '有点累', '懒得动'].indexOf(s) >= 0;
+  };
+  var t0 = 9 + Math.floor(Math.random() * 9);
+  var min = Math.floor(Math.random() * 40);
+  var clock = function clock() {
+    min += 3 + Math.floor(Math.random() * 12);
+    var h = (t0 + Math.floor(min / 60)) % 24,
+      m = min % 60;
+    return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+  };
+  var msgs = [];
+  var add = function add(who, text) {
+    return msgs.push({
+      who: who,
+      text: text,
+      time: clock()
+    });
+  };
+
+  // 谁先开口：更黏、更心情好的一方先
+  var aInit = (has('A', 'space', '爱黏着') ? 1 : 0) + (stA === '心情好' ? 1 : 0) - (busy(stA) ? 1 : 0);
+  var bInit = (has('B', 'space', '爱黏着') ? 1 : 0) + (stB === '心情好' ? 1 : 0) - (busy(stB) ? 1 : 0);
+  var first = aInit >= bInit ? 'A' : 'B',
+    second = first === 'A' ? 'B' : 'A';
+
+  // 1 开场：事件引入
+  var fOpen = pick(ev.open),
+    sReply = pick(REPLY_BY_STATE[state.status[second]]);
+  if (busy(state.status[second]) && rnd() < .7) {
+    add(first, fOpen);
+    add(second, sReply);
+  } else {
+    add(first, fOpen);
+    add(second, pick(ev.side));
+  }
+
+  // 2 日常延展：由表达风格决定直球或含蓄
+  var tender = function tender(who) {
+    var dir = who === 'A' ? 'B' : 'A';
+    if (has(who, 'expr', '直球')) return pick(['想你了', '今天有点想见你', '在干嘛呀，报备一下', '哪儿呢，我看看']);
+    return pick(ev.side.concat(['今天路过的时候，莫名想起上次', '也没什么事，就是想跟你说两句', '你那边天气还好吗']));
+  };
+  add(first, tender(first));
+  add(second, pick(REPLY_BY_STATE[state.status[second]].concat(['哈哈，我也是', '嗯，今天还行', '你呢，忙不忙'])));
+
+  // 3 状态碰撞 → 是否产生小别扭
+  var friction = false;
+  var clash = busy(stA) && (has('B', 'attach', '需要确认') || has('B', 'space', '爱黏着')) || busy(stB) && (has('A', 'attach', '需要确认') || has('A', 'space', '爱黏着'));
+  var prob = clash ? .62 : .16;
+  if (rnd() < prob) {
+    friction = true;
+    var busyWho = busy(stA) ? 'A' : 'B',
+      needy = busyWho === 'A' ? 'B' : 'A';
+    add(needy, pick(NEED_CONFIRM));
+    add(busyWho, pick(['……', '没怎么呀', '说了在忙', '等下回你，别急']));
+    // 闹别扭时的处理风格
+    var style = has(needy, 'conflict', '先冷一冷') ? CONFLICT_COOL : CONFLICT_SAY;
+    add(needy, pick(style));
+  }
+
+  // 4 收尾（若无摩擦，温暖收束）
+  if (!friction) {
+    var closePool = state.warm > .5 ? ['那今晚早点休息，明天聊', '嗯，记着了，晚安', '下次一起呀', '好了，我先忙，等下找你'] : ['嗯，先这样', '我这边还有点事', '晚点再说吧'];
+    add(second, pick(closePool));
+    add(first, pick(['好，晚安', '嗯嗯，不着急', '等你消息']));
+  }
+  return {
+    msgs: msgs,
+    friction: friction,
+    event: ev,
+    status: {
+      A: stA,
+      B: stB
+    },
+    time: t0
+  };
+}
+function clockAt(day, r) {
+  var h = 9 + Math.floor(r() * 9),
+    m = Math.floor(r() * 50);
+  return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+}
+function renderChat(day) {
+  var rec = state.hist[day];
+  document.getElementById('dayNum').innerHTML = '第 ' + day + ' 天 <span>' + (rec ? rec.event.t : '他们的日常') + '</span>';
+  document.getElementById('chatH').textContent = '—— 第 ' + day + ' 天 · 聊天记录 ——';
+  var box = document.getElementById('msgs');
+  box.innerHTML = '';
+  if (!rec) {
+    box.innerHTML = '<div class="sys">这一天还没发生</div>';
+    return;
+  }
+  rec.msgs.forEach(function (m) {
+    var d = document.createElement('div');
+    d.className = 'msg ' + (m.who === 'B' ? 'me' : '');
+    d.innerHTML = '<div class="av">' + (m.who === 'A' ? '贺' : '丁') + '</div>' + '<div class="bub"><div class="mname">' + (m.who === 'A' ? '小贺' : '小丁') + '</div>' + '<div class="bt">' + esc(m.text) + '</div><div class="btime">' + m.time + '</div></div>';
+    box.appendChild(d);
+  });
+  var med = document.getElementById('mediate');
+  if (rec.friction && !rec.resolved) {
+    med.classList.add('on');
+    document.getElementById('medDesc').textContent = '' + (rec.event.t || '今天') + '，一个在忙、一个多想了几句，气氛有点淡。要不要搭把手？';
+  } else med.classList.remove('on');
+  renderHist();
+}
+function esc(s) {
+  return String(s).replace(/[&<>]/g, function (c) {
+    return {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;'
+    }[c];
+  });
+}
+function renderHist() {
+  var days = Object.keys(state.hist).map(Number).sort(function (a, b) {
+    return a - b;
+  });
+  var list = document.getElementById('histList');
+  list.innerHTML = '';
+  days.forEach(function (d) {
+    var b = document.createElement('button');
+    b.className = 'hbtn' + (d === state.viewDay ? ' on' : '');
+    b.innerHTML = '第 ' + d + ' 天' + (state.hist[d].friction ? '<span class="tag">有别扭</span>' : '');
+    b.onclick = function () {
+      state.viewDay = d;
+      save();
+      renderChat(d);
+    };
+    list.appendChild(b);
+  });
+  document.getElementById('histCount').textContent = '共 ' + days.length + ' 天';
+}
+function renderCtx() {
+  ['A', 'B'].forEach(function (w) {
+    var box = document.getElementById(w === 'A' ? 'stA' : 'stB');
+    box.innerHTML = '';
+    STATES.forEach(function (s) {
+      var c = document.createElement('button');
+      c.className = 'st-chip' + (w === 'B' ? ' b' : '') + (state.status[w] === s ? ' on' : '');
+      c.textContent = s;
+      c.onclick = function () {
+        state.status[w] = s;
+        save();
+        renderCtx();
+        produceDay(state.viewDay);
+      };
+      box.appendChild(c);
+    });
+  });
+  var ev = EVENTS[state.eventIdx];
+  document.getElementById('evBox').innerHTML = '<b>' + ev.t + '</b> <span class="esub">· ' + ev.s + '</span>';
+}
+function produceDay(day) {
+  var rec = genDay(day, state.eventIdx);
+  state.hist[day] = rec;
+  state.viewDay = day;
+  // 隐性温度：和解/别扭微调，绝不渲染
+  if (rec.friction) state.warm = Math.max(.2, state.warm - .04);else state.warm = Math.min(.95, state.warm + .03);
+  save();
+  renderChat(day);
+  var tip = document.getElementById('tipbar');
+  document.getElementById('tipTxt').textContent = rec.friction ? '今天有点小别扭，要不要在上方搭把手？' : '今天聊得挺平顺，可以过一天，或换个状态/事件看看走势。';
+  tip.classList.add('on');
+}
+function renderSetup() {
+  var f = document.getElementById('profForm');
+  f.innerHTML = '';
+  ['A', 'B'].forEach(function (w) {
+    if (!state.prof) state.prof = {
+      A: {},
+      B: {}
+    };
+    var wrap = document.createElement('div');
+    wrap.className = 'person' + (w === 'B' ? ' b' : '');
+    wrap.innerHTML = '<div class="pname' + (w === 'B' ? ' b' : '') + '"><i></i>' + (w === 'A' ? '小贺' : '小丁') + '的底色</div>';
+    DIMS.forEach(function (d) {
+      var row = document.createElement('div');
+      row.className = 'dim';
+      row.innerHTML = '<div class="dim-l">' + d.l + '</div>';
+      var chips = document.createElement('div');
+      chips.className = 'chips';
+      d[w.toLowerCase()].forEach(function (v) {
+        var c = document.createElement('button');
+        c.className = 'chip' + (state.prof[w][d.k] === v ? ' on' : '');
+        c.textContent = v;
+        c.onclick = function () {
+          state.prof[w][d.k] = v;
+          save();
+          renderSetup();
+        };
+        chips.appendChild(c);
+      });
+      row.appendChild(chips);
+      wrap.appendChild(row);
+    });
+    f.appendChild(wrap);
+  });
+}
+function enterStage() {
+  document.getElementById('setup').style.display = 'none';
+  document.getElementById('stage').classList.add('on');
+  renderCtx();
+  if (!state.hist || !Object.keys(state.hist).length) {
+    state.day = 1;
+    produceDay(1);
+  } else {
+    state.viewDay = _callSpread(Math.max, Math, _toConsumableArray(Object.keys(state.hist).map(Number)));
+    renderChat(state.viewDay);
+  }
+}
+document.getElementById('startBtn').onclick = function () {
+  ['A', 'B'].forEach(function (w) {
+    return DIMS.forEach(function (d) {
+      if (!state.prof[w][d.k]) state.prof[w][d.k] = d[w.toLowerCase()][0];
+    });
+  });
+  save();
+  enterStage();
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+};
+document.getElementById('nextBtn').onclick = function () {
+  state.day = state.hist && Object.keys(state.hist).length ? _callSpread(Math.max, Math, _toConsumableArray(Object.keys(state.hist).map(Number))) + 1 : 1;
+  state.eventIdx = Math.floor(Math.random() * EVENTS.length);
+  document.getElementById('tipbar').classList.remove('on');
+  produceDay(state.day);
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+};
+document.getElementById('tipNext').onclick = function () {
+  document.getElementById('nextBtn').click();
+};
+document.getElementById('replayBtn').onclick = function () {
+  state.eventIdx = state.hist[state.viewDay] ? EVENTS.findIndex(function (e) {
+    return e.t === state.hist[state.viewDay].event.t;
+  }) : 0;
+  produceDay(state.viewDay);
+};
+document.getElementById('evBtn').onclick = function () {
+  state.eventIdx = (state.eventIdx + 1) % EVENTS.length;
+  save();
+  renderCtx();
+  produceDay(state.viewDay);
+};
+document.getElementById('medDo').onclick = function () {
+  var rec = state.hist[state.viewDay];
+  if (!rec) return;
+  rec.msgs.push({
+    who: 'A',
+    text: pick(MEDIATE_LINE),
+    time: clockAt(state.viewDay, Math.random)
+  });
+  rec.msgs.push({
+    who: 'B',
+    text: '嗯…其实也没多大事',
+    'time': clockAt(state.viewDay, Math.random)
+  });
+  rec.resolved = true;
+  state.warm = Math.min(.95, state.warm + .05);
+  save();
+  renderChat(state.viewDay);
+  document.getElementById('tipTxt').textContent = '搭了把手，气氛缓过来了。';
+};
+document.getElementById('medNo').onclick = function () {
+  var rec = state.hist[state.viewDay];
+  if (!rec) return;
+  rec.msgs.push({
+    who: 'A',
+    text: pick(SELF_HEAL),
+    time: clockAt(state.viewDay, Math.random)
+  });
+  rec.msgs.push({
+    who: 'B',
+    text: '过来啦，刚去倒了杯水',
+    'time': clockAt(state.viewDay, Math.random)
+  });
+  rec.resolved = true;
+  save();
+  renderChat(state.viewDay);
+  document.getElementById('tipTxt').textContent = '没插手，他俩自己慢慢缓过来了。';
+};
+document.getElementById('resetBtn').onclick = function () {
+  if (!confirm('清空底色和所有聊天记录，重新捏一对分身？')) return;
+  state = {
+    prof: null,
+    day: 1,
+    hist: {},
+    viewDay: 1,
+    warm: .6,
+    nextId: 1,
+    status: {
+      A: '心情好',
+      B: '心情好'
+    },
+    eventIdx: 0
+  };
+  save();
+  document.getElementById('stage').classList.remove('on');
+  document.getElementById('tipbar').classList.remove('on');
+  document.getElementById('setup').style.display = 'block';
+  renderSetup();
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+};
+renderSetup();
+if (state.prof) {
+  enterStage();
+}</script>
+</body>
+</html>
