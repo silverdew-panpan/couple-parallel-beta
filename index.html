@@ -1009,7 +1009,7 @@ function initFromHash() {
   if (b) {
     var _o = dec(b);
     if (_o && typeof _o === 'object' && !(_o instanceof Array)) {
-      state.B = _o;
+      state.B = isDigest(_o) ? _o : digestOf('B', _o);
       if (answered('A') >= Math.ceil(TOTAL * 0.6)) {
         state.mode = 'local';
         state.who = 'A';
@@ -1503,15 +1503,50 @@ function buildProfile(A, B) {
   state.prof = profFromAnalysis(an);
   return state.prof;
 }
+function hasAnyDay() {
+  if (!state.hist) return false;
+  for (var k in state.hist) if (Object.prototype.hasOwnProperty.call(state.hist, k)) {
+    var r = state.hist[k];
+    if (r && r.moments && r.moments.length) return true;
+  }
+  return false;
+}
+function bothAnswersReady() {
+  var need = Math.ceil(TOTAL * 0.6);
+  return answered('A') >= need && bCount() >= need;
+}
+// 两份答案都在本机时：自动把小丁原文压成「人设底片」、自动重建最新版分析画像，并直接落到结果页。
+// 兼容旧版存档（旧存档没有 an/cmp、prof 里还带着原文、mode 可能停在 soloB）。
+function normalizeState() {
+  if (!state.A || typeof state.A !== 'object') state.A = {};
+  if (!state.B || typeof state.B !== 'object') state.B = {};
+  if (!bothAnswersReady()) return false;
+  var changed = false;
+  if (!isDigest(state.B)) {
+    try { state.B = digestOf('B', state.B); changed = true; } catch (e) {}
+  }
+  if (!state.an || !state.cmp || !state.prof || !state.prof.an) {
+    try { buildProfile(state.A, state.B); changed = true; } catch (e) {}
+  }
+  if (state.an && state.mode !== 'relay') {
+    if (state.mode !== 'local' || state.who !== 'A') { state.mode = 'local'; state.who = 'A'; changed = true; }
+    if (state.phase === 'collect' || !state.phase) {
+      state.phase = hasAnyDay() ? 'chat' : 'adopt';
+      changed = true;
+    }
+  }
+  if (changed) save();
+  return !!state.an;
+}
 function renderAdopt() {
-  if (!state.an && state.A && state.B && (answered('A') >= Math.ceil(TOTAL * 0.6) || bCount() >= Math.ceil(TOTAL * 0.6))) {
+  if (!state.an && bothAnswersReady()) {
     try { buildProfile(state.A, state.B); } catch (e) {}
   }
   var an = state.an || (state.prof && state.prof.an);
   var bc = document.getElementById('backCollect');
   if (bc) bc.style.display = state.mode === 'relay' ? 'none' : '';
   if (!an) {
-    document.getElementById('adoptNarr').innerHTML = '<p class="sd">还没有可展示的分析画像。</p>';
+    document.getElementById('adoptNarr').innerHTML = '<p class="sd">还没有可展示的分析画像：等你和小丁两份答案都齐了（各自填好 6 成以上，或把小丁发来的分享码合并进来），这里会自动生成，不需要再点别的。</p>';
     document.getElementById('adoptCards').innerHTML = '';
     document.getElementById('adoptMat').innerHTML = '';
     return;
@@ -2221,7 +2256,7 @@ document.getElementById('dingCodeGo').onclick = function () {
     alert('先填完你自己（小贺）这份，再补进小丁的答案哦～');
     return;
   }
-  state.B = b;
+  state.B = isDigest(b) ? b : digestOf('B', b);
   state.mode = 'local';
   state.who = 'A';
   state.prof = buildProfile(state.A, state.B);
@@ -2295,15 +2330,18 @@ try {
   showBanner();
   if (pendingRelay) {
     if(!applyRelay(pendingRelay)){ showPhase('collect'); render(); }
-  } else if (state.phase === 'adopt' && state.prof) {
-    renderAdopt();
-    showPhase('adopt');
-  } else if (state.phase === 'chat' && state.prof) {
-    enterChat();
   } else {
-    showPhase('collect');
-    render();
-    if (state.mode === 'local' && answered('A') >= Math.ceil(TOTAL * 0.6)) document.getElementById('entryHe').open = true;
+    normalizeState();
+    if (state.phase === 'adopt' && state.an) {
+      renderAdopt();
+      showPhase('adopt');
+    } else if (state.phase === 'chat' && (state.an || (state.prof && state.prof.pa))) {
+      enterChat();
+    } else {
+      showPhase('collect');
+      render();
+      if (state.mode === 'local' && answered('A') >= Math.ceil(TOTAL * 0.6)) document.getElementById('entryHe').open = true;
+    }
   }
 } catch (err) {
   var eb = document.getElementById('banner');
@@ -2810,6 +2848,7 @@ try {
   function refreshTheaterEmpty() {
     var stage = document.getElementById('stage');
     if (!stage) return;
+    try { normalizeState(); } catch (e) {}
     var has = hasAnyHist();
     stage.classList.toggle('empty', !has);
     if (has) return;
@@ -2840,11 +2879,9 @@ try {
   function goTab(t) {
     if (t === 'collect') { showPhase('collect'); render(); return; }
     if (t === 'adopt') {
-      if (state.an) { renderAdopt(); showPhase('adopt'); }
-      else {
-        alert('还差一步：需要你俩都填好、并合并成「分析后的你俩」，才有画像。');
-        showPhase('collect'); render();
-      }
+      normalizeState();
+      renderAdopt();
+      showPhase('adopt');
       return;
     }
     var days = [];
@@ -2917,7 +2954,7 @@ try {
 
   var __origEnterChat = enterChat;
   enterChat = function () {
-    var hasProf = !!(state.an || (state.prof && state.prof.pa));
+    var hasProf = !!(normalizeState() || state.an);
     if (!hasProf) { showPhase('chat'); return; }
     __origEnterChat();
     refreshTheaterEmpty();
@@ -2991,6 +3028,7 @@ try {
 
   // ---------- 启动 ----------
   try {
+    normalizeState();
     cfgLoadUI();
     syncTabs(state.phase || 'collect');
     refreshTheaterEmpty();
