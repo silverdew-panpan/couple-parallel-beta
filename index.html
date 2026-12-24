@@ -47,7 +47,7 @@ details.codeentry .codehint{color:var(--muted);font-size:11.5px;margin:8px 0 0}
 .wbtn.b.on{background:var(--purple);border-color:var(--purple)}
 .wbtn .wt{font-weight:700;display:block;font-size:13.5px}
 .wbtn .wp{font-size:11px;opacity:.85}
-.wbtn.locked{opacity:.7;cursor:default}
+.wbtn.locked{opacity:.78;cursor:default;background:#F7F3F2;border-style:dashed}
 .prog{flex:none;font-size:12px;color:var(--muted);min-width:130px;text-align:right}
 .prog b{color:var(--pink-d);font-size:14px}
 .pbar{height:4px;background:#F0E9E6;border-radius:99px;overflow:hidden;margin-top:4px}
@@ -99,6 +99,25 @@ textarea:focus{outline:none;border-color:var(--purple);background:#fff}
 .lockcard.on{display:block}
 .lockcard h3{margin:0 0 6px;font-size:15px;color:#6D5A96}
 .lockcard p{margin:0;font-size:12.5px;color:#5C4E7A;line-height:1.65}
+.vault{display:none;margin-top:14px;background:#F3EFFA;border:1px solid #DFD5EF;border-radius:var(--radius);padding:18px 20px}
+.vault.on{display:block}
+.vault-t{font-size:15.5px;font-weight:700;color:#5F4D8C;margin-bottom:4px}
+.vault-d{font-size:12.5px;color:#5C4E7A;margin:0 0 12px;line-height:1.65}
+.vault-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.vault-grid{grid-template-columns:1fr}}
+.vault-card{background:#fff;border:1px solid #E6DEF3;border-radius:10px;padding:13px 15px}
+.vault-card.off{opacity:.62}
+.vault-card .vh{font-weight:700;font-size:14px;color:var(--pink-d);display:flex;align-items:center;gap:7px}
+.vault-card.b .vh{color:var(--purple)}
+.vault-card .vh i{width:9px;height:9px;border-radius:50%;background:var(--pink);display:inline-block}
+.vault-card.b .vh i{background:var(--purple)}
+.vault-card .vl{font-size:14px;font-weight:700;color:#3F3560;margin:6px 0 2px}
+.vault-card .vs{font-size:12px;color:var(--muted);line-height:1.6}
+.vault-ops{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:13px}
+.vault-tip{font-size:11.5px;color:#6F638C}
+.unlockbar{display:none;margin-top:14px;background:var(--warn-l);border:1px solid #F0DCC2;border-radius:var(--radius);
+  padding:10px 14px;font-size:12.5px;color:#8A5A20;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.unlockbar.on{display:flex}
 .linkcard h3{margin:0 0 6px;font-size:15px;color:var(--ok)}
 .linkcard p{margin:0 0 10px;font-size:12.5px;color:#4E6B5F}
 .linkbox{display:flex;gap:8px;margin-bottom:8px}
@@ -296,7 +315,7 @@ textarea:focus{outline:none;border-color:var(--purple);background:#fff}
   <div class="kicker">小贺 &amp;&amp; 小丁 · 内测玩法</div>
   <h1>先认识你俩，再看两个分身过日子</h1>
   <p class="lead">先各自回答一些关于自己、关于对方、关于你俩的问题；把两份答案合起来，捏出两个「你俩的复制品」，再看他们在平行时空里，照着真实的性格、习惯和小矛盾，一天天自然聊下去。</p>
-  <div class="note">内测原型：聊天由「你俩的真实答案 + 组合剧本」驱动，用来验证玩法和含蓄的调性，<b>不评价、不预测真人关系，也不给契合度或结局判定</b>。你俩的原始答案互相不可见，界面与公开链接里只出现提炼后的「分析后的你俩」；现在就能在剧场里接上自己的大模型 API Key，让 AI 按每句话的进展现写对话。</div>
+  <div class="note">内测原型：聊天由「你俩的真实答案 + 组合剧本」驱动，用来验证玩法和含蓄的调性，<b>不评价、不预测真人关系，也不给契合度或结局判定</b>。你俩的 41 题原始答案双方都上锁、互相不可见，页面与公开链接里只出现提炼后的「分析后的你俩」；现在就能在剧场里接上自己的大模型 API Key，让 AI 按每句话的进展现写对话。</div>
   <div class="steps">
     <span class="step on" id="st1">① 双人问答采集</span>
     <span class="step" id="st2">② 采纳成档案</span>
@@ -308,7 +327,7 @@ textarea:focus{outline:none;border-color:var(--purple);background:#fff}
       <input id="dingCodeInput" placeholder="粘贴小丁发来的 v1 开头分享码">
       <button class="btn sm" id="dingCodeGo">补进小丁的答案</button>
     </div>
-    <p class="codehint">你的答案已上锁、只留在这台设备；把小丁发来的分享码粘在这里，就在你这边把两份合并、生成分身聊天。也可以直接点开小丁发来的链接。</p>
+    <p class="codehint">你和小丁的答案都上锁、各留各自设备；把小丁发来的分享码粘在这里，就在你这边把两份合并、生成分身聊天。也可以直接点开小丁发来的链接。</p>
   </details>
   <details class="codeentry" id="entryMe">
     <summary>我是小贺 · 换过链接 / 换过设备？恢复或备份我这份答案 →</summary>
@@ -352,12 +371,24 @@ textarea:focus{outline:none;border-color:var(--purple);background:#fff}
       <button class="wbtn on" data-who="A"><span class="wt">小贺</span><span class="wp" id="progA">0 / 41 题</span></button>
       <button class="wbtn b" data-who="B"><span class="wt">小丁</span><span class="wp" id="progB">0 / 41 题</span></button>
     </div>
-    <div class="prog"><span>本份完成度 <b id="pct">0%</b></span><div class="pbar"><i id="pfill"></i></div></div>
+    <div class="prog" id="progBox"><span>本份完成度 <b id="pct">0%</b></span><div class="pbar"><i id="pfill"></i></div></div>
   </div></div>
+  <div class="vault" id="vault">
+    <div class="vault-h">
+      <div class="vault-t">🔒 双方答案都已上锁</div>
+      <p class="vault-d" id="vaultDesc"></p>
+    </div>
+    <div class="vault-grid" id="vaultGrid"></div>
+    <div class="vault-ops" id="vaultOps"></div>
+  </div>
+  <div class="unlockbar" id="unlockBar">
+    <span id="unlockTxt"></span>
+    <button class="btn ghost sm" id="relockBtn" type="button">🔒 重新上锁</button>
+  </div>
   <div id="questions"></div>
   <div class="lockcard" id="lockcard">
-    <h3 id="lockTitle">🔒 小贺的答案已上锁</h3>
-    <p id="lockDesc">这份答案只保存在你这台设备的浏览器里，<b>不会生成链接或分享码发给小丁</b>。等小丁单独填完、把他的分享码发给你，在页面顶部「我是小贺」处粘贴，就能在你这边合并生成两个分身的聊天记录。</p>
+    <h3 id="lockTitle">🔒 答案上锁中</h3>
+    <p id="lockDesc">你的答案只保存在这台设备的浏览器里，<b>不会生成链接或分享码发给对方</b>。等对方填完，把 TA 的分享码粘到页面顶部对应的入口，就在你这边合并生成两个分身的聊天记录。</p>
   </div>
   <div class="linkcard" id="linkcard">
     <h3 id="lcTitle"></h3>
@@ -996,6 +1027,7 @@ function initFromHash() {
       state.mode = 'local';
       state.who = 'A';
       state.phase = 'collect';
+      state.locked = 0; // 恢复备份后先解锁给本人核对，核完可重新上锁
       save();
       try { history.replaceState(null, '', baseURL()); } catch (e) {}
       return;
@@ -1013,11 +1045,13 @@ function initFromHash() {
       if (answered('A') >= Math.ceil(TOTAL * 0.6)) {
         state.mode = 'local';
         state.who = 'A';
+        state.locked = 1;
         state.prof = buildProfile(state.A, state.B);
         state.phase = 'adopt';
       } else {
         state.mode = 'soloB';
         state.who = 'B';
+        state.locked = undefined;
         state.phase = 'collect';
       }
       save();
@@ -1040,8 +1074,91 @@ function bCount() {
   return isDigest(state.B) ? TOTAL : answered('B');
 }
 
+// ---------- 双方答案上锁：问卷页默认只显示「已上锁」，不展开任何一方的选项和原文 ----------
+function ownSide() {
+  if (state.mode === 'relay') return '';
+  if (state.mode === 'soloB' || state.mode === 'a') return 'B';
+  return 'A';
+}
+// 问卷页是否处于「上锁不展示」状态（relay 访客 / 已上锁 / 合并完成后默认上锁）
+function collectLocked() {
+  if (state.mode === 'relay') return true;
+  if (state.locked === 1) return true;
+  if (state.locked === 0) return false;
+  return state.mode === 'local' && bothAnswersReady();
+}
+function renderVault() {
+  var need = Math.ceil(TOTAL * 0.6);
+  var aN = answered('A'), bN = bCount();
+  var mine = ownSide();
+  var relay = state.mode === 'relay';
+  document.getElementById('vaultDesc').innerHTML = relay
+    ? '你正在看 TA 发来的公开剧场：小贺和小丁的 41 题原文都留在各自设备上，这里没有、也不展示；公开链接里只有分析画像和当天剧情。'
+    : '小贺和小丁的 41 题原文都只留在各自设备上：不写进链接、不随分享码发出、也不在页面里展开。合并与聊天只用提炼后的「人设底片」和「分析后的你俩」。';
+  var aOk = aN >= need, bOk = bN >= need;
+  var aCard = '<div class="vault-card' + (aOk ? '' : ' off') + '"><div class="vh"><i></i>小贺</div>' +
+    '<div class="vl">' + (aOk ? '🔒 已上锁' : '未填写') + '</div>' +
+    '<div class="vs">' + (aOk
+      ? aN + ' / ' + TOTAL + ' 题 · 只保存在' + (mine === 'A' ? '这台设备' : '她自己的设备') + '，不进任何链接'
+      : '还没有在本机填写她那份') + '</div></div>';
+  var bVs;
+  if (bOk && isDigest(state.B)) bVs = '已合入「人设底片」：分类化的表达、安全感、冲突习惯与相处偏好，不含任何一句原文或逐题选项';
+  else if (bOk) bVs = bN + ' / ' + TOTAL + ' 题 · 只保存在' + (mine === 'B' ? '这台设备' : '他自己的设备') + '，发出来的分享码只含人设底片';
+  else bVs = '还没有收到他那份';
+  var bCard = '<div class="vault-card b' + (bOk ? '' : ' off') + '"><div class="vh"><i></i>小丁</div>' +
+    '<div class="vl">' + (bOk ? '🔒 已上锁' : '未填写') + '</div>' +
+    '<div class="vs">' + bVs + '</div></div>';
+  document.getElementById('vaultGrid').innerHTML = aCard + bCard;
+  var ops = '';
+  if (mine) {
+    ops = '<button class="btn ghost sm" id="vaultUnlock" type="button">🔓 解锁查看 / 修改我的答案</button>' +
+      '<span class="vault-tip">解锁只影响这台设备的显示，答案仍不进任何链接；改完记得点「重新上锁」。</span>';
+  }
+  document.getElementById('vaultOps').innerHTML = ops;
+  var ub = document.getElementById('vaultUnlock');
+  if (ub) ub.onclick = unlockMine;
+}
+function unlockMine() {
+  var mine = ownSide();
+  if (!mine) return;
+  var nm = mine === 'A' ? '小贺' : '小丁';
+  if (!confirm('解锁后可以在本机查看和修改' + nm + '的答案（不会进入任何链接）。继续？')) return;
+  state.locked = 0;
+  state.who = mine;
+  save();
+  render();
+}
+function relockMine() {
+  var mine = ownSide();
+  state.locked = 1;
+  if (mine) state.who = mine;
+  if (bothAnswersReady()) {
+    try { buildProfile(state.A, state.B); renderAdopt(); } catch (e) {}
+  }
+  document.getElementById('linkcard').classList.remove('on');
+  save();
+  showBanner();
+  render();
+}
+
 // ---------- 问卷渲染 ----------
 function render() {
+  var locked = collectLocked();
+  document.getElementById('vault').classList.toggle('on', locked);
+  document.getElementById('questions').style.display = locked ? 'none' : '';
+  var unlockBar = document.getElementById('unlockBar');
+  var showUnlock = !locked && state.locked === 0 && state.mode !== 'relay';
+  unlockBar.classList.toggle('on', showUnlock);
+  if (showUnlock) {
+    document.getElementById('unlockTxt').innerHTML = '🔓 <b>已解锁</b>：' + (state.who === 'A' ? '小贺' : '小丁') + '的答案正在这台设备上显示（仍不会进入任何链接）；改完记得重新上锁。';
+  }
+  if (locked) {
+    // 上锁时把题目和答案从页面里整个撤掉，DOM 里不留原文
+    document.getElementById('questions').innerHTML = '';
+    renderVault();
+    updateBar();
+    return;
+  }
   document.getElementById('questions').innerHTML = '';
   QS.forEach(function (q, idx) {
     q.i = idx;
@@ -1092,21 +1209,37 @@ function render() {
   updateBar();
 }
 function updateBar() {
+  var locked = collectLocked();
+  var need = Math.ceil(TOTAL * 0.6);
   var c = answered(state.who),
     pct = Math.round(c / TOTAL * 100);
   document.getElementById('pct').textContent = pct + '%';
   document.getElementById('pfill').style.width = pct + '%';
-  document.getElementById('progA').textContent = answered('A') + ' / ' + TOTAL + ' 题';
-  document.getElementById('progB').textContent = (isDigest(state.B) ? TOTAL : answered('B')) + ' / ' + TOTAL + ' 题';
+  var pb = document.getElementById('progBox');
+  if (pb) pb.style.display = locked ? 'none' : '';
+  var lockA = locked || state.mode === 'soloB' || state.mode === 'a' || state.mode === 'relay';
+  var lockB = locked || state.mode === 'local' || state.mode === 'relay';
+  document.getElementById('progA').textContent = lockA ? '🔒 已上锁' : answered('A') + ' / ' + TOTAL + ' 题';
+  document.getElementById('progB').textContent = lockB ? '🔒 已上锁' : (isDigest(state.B) ? TOTAL : answered('B')) + ' / ' + TOTAL + ' 题';
   var bA = document.querySelector('.wbtn[data-who="A"]'),
     bB = document.querySelector('.wbtn[data-who="B"]');
-  bA.classList.toggle('on', state.who === 'A');
-  bB.classList.toggle('on', state.who === 'B');
-  // local：小贺只填自己这份、答案上锁；soloB：小丁只填自己这份；a：旧链路，A 已封存
-  bA.classList.toggle('locked', state.mode === 'soloB' || state.mode === 'a' || state.mode === 'relay');
-  bB.classList.toggle('locked', state.mode === 'local' || state.mode === 'relay');
+  bA.classList.toggle('on', !locked && state.who === 'A');
+  bB.classList.toggle('on', !locked && state.who === 'B');
+  // 上锁的那一边（或整页上锁时）只显示「已上锁」，不高亮
+  bA.classList.toggle('locked', lockA);
+  bB.classList.toggle('locked', lockB);
   var who = state.who === 'A' ? '小贺' : '小丁';
-  document.getElementById('dockInfo').innerHTML = '当前：<b>' + who + '</b> · 已答 ' + answered('A') + ' + ' + bCount() + ' 题' + (isDigest(state.B) ? '（小丁交的是人设底片，不含原文）' : '') + (state.mode === 'local' ? '（小贺的答案已上锁，仅存本机）' : '') + (state.mode === 'soloB' ? '（小丁单独填写）' : '') + (state.mode === 'a' ? '（小贺的答案已封存）' : '') + (state.mode === 'relay' ? '（共编 TA 发来的这一天，看不到 TA 的原始答案）' : '');
+  if (locked) {
+    var dA = answered('A') >= need ? '已锁' : '未填';
+    var dB = isDigest(state.B) ? '底片已合入' : (bCount() >= need ? '已锁' : '未填');
+    var dtxt;
+    if (state.mode === 'soloB') dtxt = '🔒 小丁的答案已上锁 · 只留这台设备；分享码只含不含原文的人设底片';
+    else if (state.mode === 'relay') dtxt = '🔒 双方答案都在各自设备上锁 · 公开剧场访客，只看不填';
+    else dtxt = '🔒 双方答案都已上锁 · 小贺 ' + dA + ' / 小丁 ' + dB + ' · 只留各自设备，不进任何链接';
+    document.getElementById('dockInfo').innerHTML = dtxt;
+  } else {
+    document.getElementById('dockInfo').innerHTML = '当前：<b>' + who + '</b> · 已答 ' + answered('A') + ' + ' + bCount() + ' 题' + (isDigest(state.B) ? '（小丁交的是人设底片，不含原文）' : '') + (state.mode === 'local' ? '（已解锁：仅本机可见，改完记得重新上锁）' : '') + (state.mode === 'soloB' ? '（小丁单独填写）' : '') + (state.mode === 'a' ? '（小贺的答案已封存）' : '') + (state.mode === 'relay' ? '（共编 TA 发来的这一天，看不到 TA 的原始答案）' : '');
+  }
   var sb = document.getElementById('shareBtn'),
     gb = document.getElementById('goBtn');
   var lc = document.getElementById('linkcard'),
@@ -1145,6 +1278,7 @@ function updateBar() {
 }
 Array.prototype.forEach.call(document.querySelectorAll('.wbtn'), function (b) {
   b.onclick = function () {
+    if (collectLocked()) return;
     if ((state.mode === 'a' || state.mode === 'soloB' || state.mode === 'relay') && b.dataset.who === 'A') return;
     if ((state.mode === 'local' || state.mode === 'relay') && b.dataset.who === 'B') return;
     state.who = b.dataset.who;
@@ -1156,6 +1290,7 @@ Array.prototype.forEach.call(document.querySelectorAll('.wbtn'), function (b) {
     });
   };
 });
+document.getElementById('relockBtn').onclick = relockMine;
 document.getElementById('clearBtn').onclick = function () {
   if (!confirm('清空答案、重新开始采集？')) return;
   history.replaceState(null, '', baseURL());
@@ -1206,10 +1341,16 @@ function showBanner() {
     b.innerHTML = '<b>你正在共编 TA 发来的这一天。</b> 界面和 TA 看到的一样：可以补一句、调解、改日程重演或过一天；玩完点「生成发给 TA 的链接」发回去，TA 打开就接上了。你看不到 TA 的原始答案，只看得到这份「分析后的你俩」。';
   } else if (state.mode === 'local' && answered('A') >= Math.ceil(TOTAL * 0.6)) {
     b.className = 'banner on';
-    b.innerHTML = '<b>小贺的答案已上锁，只留在这台设备。</b> 不会生成链接或分享码发给小丁。等小丁填完把他的分享码/链接发来，在页面顶部「我是小贺」处粘贴，就在你这边合并——合并后界面只呈现「分析后的你俩」，不会展示小丁填的原文。';
+    if (bothAnswersReady()) {
+      if (state.locked === 0) b.innerHTML = '<b>已解锁：小贺的答案正在这台设备上显示。</b> 不会进入任何链接或分享码；改完记得回「我的问卷」点「重新上锁」，上锁后会按新答案重算「分析后的你俩」。';
+      else b.innerHTML = '<b>小贺和小丁的答案都已上锁。</b> 小贺的只留在你这台设备，小丁的只以不含任何原文的「人设底片」存在；链接和公开剧场里只有「分析后的你俩」和当天剧情，没有任何一方的选项或原话。';
+    } else {
+      b.innerHTML = '<b>你的答案已上锁，只留在这台设备。</b> 不会生成链接或分享码发给小丁。等小丁填完把他的分享码/链接发来，在页面顶部「我是小贺」处粘贴，就在你这边合并——合并后两边答案都上锁，界面只呈现「分析后的你俩」，不会展示任何一方的原文。';
+    }
   } else if (state.mode === 'soloB') {
     b.className = 'banner on';
-    b.innerHTML = '<b>小丁，只填你自己这份就好。</b> 填完点「生成发给小贺的分享码」，把码或链接发微信给小贺；你不用、也看不到小贺的答案。小贺那边合并后，界面只会展示分析后的你俩，不会展示你的原文。';
+    if (state.locked === 1) b.innerHTML = '<b>小丁，你的答案已上锁。</b> 只留在这台设备，不会明文发出去；想再看或改，点「解锁查看 / 修改我的答案」。分享码里只有不含原文的「人设底片」，发微信给小贺即可。';
+    else b.innerHTML = '<b>小丁，只填你自己这份就好。</b> 填完点「生成发给小贺的分享码」，把码或链接发微信给小贺；你不用、也看不到小贺的答案。分享码里只有不含原文的「人设底片」，生成后你的答案会自动上锁。';
   } else if (state.mode === 'a') {
     b.className = 'banner on';
     b.innerHTML = '<b>正在补小丁这份答案。</b> 小贺的答案已封存，界面只展示分析后的你俩，不展开任何一方原文；填完就能生成聊天。';
@@ -1534,6 +1675,8 @@ function normalizeState() {
       state.phase = hasAnyDay() ? 'chat' : 'adopt';
       changed = true;
     }
+    // 两份都齐了（含旧存档没有 locked 字段）：问卷页默认两边都上锁，不展示任何一方的原文
+    if (state.locked === undefined) { state.locked = 1; changed = true; }
   }
   if (changed) save();
   return !!state.an;
@@ -2157,6 +2300,10 @@ document.getElementById('goBtn').onclick = function () {
     return;
   }
   buildProfile(state.A, state.B);
+  // 分析完成即重新上锁：两边答案都不再在页面里展开
+  state.locked = 1;
+  state.who = 'A';
+  document.getElementById('linkcard').classList.remove('on');
   showBanner();
   renderAdopt();
   showPhase('adopt');
@@ -2176,12 +2323,21 @@ function showShareCard(scroll) {
   });
 }
 document.getElementById('shareBtn').onclick = function () {
-  return showShareCard();
+  showShareCard();
+  // 小丁生成分享码即视为交卷：这份答案自动上锁（只导出不含原文的人设底片）
+  if (state.mode === 'soloB' && answered('B') >= Math.ceil(TOTAL * 0.6)) {
+    state.locked = 1;
+    state.who = 'B';
+    save();
+    showBanner();
+    render();
+  }
 };
 document.getElementById('startSoloB').onclick = function () {
   state.mode = 'soloB';
   state.who = 'B';
   state.phase = 'collect';
+  state.locked = undefined;
   document.getElementById('linkcard').classList.remove('on');
   save();
   showBanner();
@@ -2259,6 +2415,7 @@ document.getElementById('dingCodeGo').onclick = function () {
   state.B = isDigest(b) ? b : digestOf('B', b);
   state.mode = 'local';
   state.who = 'A';
+  state.locked = 1;
   state.prof = buildProfile(state.A, state.B);
   document.getElementById('dingCodeInput').value = '';
   document.getElementById('entryHe').open = false;
@@ -2277,6 +2434,7 @@ function importMe(code) {
   state.mode = 'local';
   state.who = 'A';
   state.phase = 'collect';
+  state.locked = 0; // 恢复备份后先解锁给本人核对，核完可重新上锁
   save();
   showBanner();
   render();
