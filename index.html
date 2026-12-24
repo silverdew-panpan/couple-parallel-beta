@@ -254,6 +254,12 @@ textarea:focus{outline:none;border-color:var(--purple);background:#fff}
 .ins-row input{flex:1;min-width:160px;border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:13px;color:var(--ink);font-family:inherit;background:#FDFBF9}
 .ins-row input:focus{outline:none;border-color:var(--purple);background:#fff}
 .insTag{font-size:10px;color:#8E7BB5;background:var(--purple-l);border-radius:99px;padding:1px 7px;margin-top:3px;display:inline-block}
+
+.an-h{font-size:16px;font-weight:700;color:#3A2E4A;margin:2px 0 10px;line-height:1.6}
+.an-p{font-size:13px;line-height:1.85;color:#4A3F5A;margin:0 0 8px}
+.srow .cus{flex:1;min-width:0;border:1px solid var(--line);border-radius:7px;padding:5px 7px;font-size:12px;color:var(--ink);background:#fff;font-family:inherit;display:none}
+.srow.custom select{flex:0 0 96px}
+.srow.custom .cus{display:block}
 </style>
 </head>
 <body>
@@ -262,7 +268,7 @@ textarea:focus{outline:none;border-color:var(--purple);background:#fff}
   <div class="kicker">小贺 &amp;&amp; 小丁 · 内测玩法</div>
   <h1>先认识你俩，再看两个分身过日子</h1>
   <p class="lead">先各自回答一些关于自己、关于对方、关于你俩的问题；把两份答案合起来，捏出两个「你俩的复制品」，再看他们在平行时空里，照着真实的性格、习惯和小矛盾，一天天自然聊下去。</p>
-  <div class="note">内测原型：聊天由「你俩的真实答案 + 组合剧本」驱动，用来验证玩法和含蓄的调性，<b>不评价、不预测真人关系，也不给契合度或结局判定</b>。正式版才会接入大模型做真正自由对话。</div>
+  <div class="note">内测原型：聊天由「你俩的真实答案 + 组合剧本」驱动，用来验证玩法和含蓄的调性，<b>不评价、不预测真人关系，也不给契合度或结局判定</b>。你俩的原始答案互相不可见，界面与分享链接里只出现提炼后的「分析后的你俩」；正式版才会接入大模型做真正自由对话。</div>
   <div class="steps">
     <span class="step on" id="st1">① 双人问答采集</span>
     <span class="step" id="st2">② 采纳成档案</span>
@@ -338,20 +344,17 @@ textarea:focus{outline:none;border-color:var(--purple);background:#fff}
 
 <!-- 阶段2：采纳档案 -->
 <div class="adopt" id="adopt">
-  <div class="bar"><div class="bar-in"><div class="daynum">已采纳你俩的答案 <span>这就是两个分身的底色</span></div>
-    <div class="dayops"><button class="btn ghost sm" id="backCollect">回去改答案</button><button class="btn" id="toChat">生成聊天记录 →</button></div>
+  <div class="bar"><div class="bar-in"><div class="daynum">已生成「分析后的你俩」 <span>只看画像，不看彼此答案</span></div>
+    <div class="dayops"><button class="btn ghost sm" id="backCollect">回去改我自己的答案</button><button class="btn" id="toChat">生成聊天记录 →</button></div>
   </div></div>
-  <div class="sec"><h2>两个分身的设定卡</h2><p class="sd">下面每一条，都来自你俩亲手填的答案——这也是聊天会「像你俩」的原因。</p>
+  <div class="sec"><h2>分析后的你俩</h2><p class="sd">只呈现从两份答案里提炼出的画像和相处模式——不复述任何一方填过的原话，也不会让对方看到你的答案。</p>
+    <div id="adoptNarr"></div>
+  </div>
+  <div class="sec"><h2>两个分身的底色卡</h2><p class="sd">聊天里的小人会照着这份画像说话、闹别扭、和好，而不是背答案。</p>
     <div id="adoptCards"></div>
   </div>
-  <div class="sec"><h2>从你俩答案里长出来的素材</h2><p class="sd">聊天里的事、闹的别扭、说的话，会优先从这里取，而不是随机乱编。</p>
+  <div class="sec"><h2>从分析里长出来的素材</h2><p class="sd">对话里的日常、场景和磨合点都从这里取——取的是结论，不是原文。</p>
     <div id="adoptMat"></div>
-  </div>
-  <div class="linkcard" id="backLink">
-    <h3>把结果回传给小贺</h3>
-    <p>小贺那边还看不到这份档案。把下面链接或分享码发回去，TA 点开就能看到同一份设定和聊天记录。</p>
-    <div class="linkbox"><input id="blInput" readonly><button class="btn sm" id="blCopy">复制链接</button></div>
-    <div class="linkbox"><input id="blCode" readonly><button class="btn ghost sm" id="blCodeCopy">复制分享码</button></div>
   </div>
   <div class="center" style="text-align:center;margin-top:20px"><button class="btn purple" id="toChat2">进入平行时空，看他们的聊天 →</button></div>
 </div>
@@ -369,19 +372,19 @@ textarea:focus{outline:none;border-color:var(--purple);background:#fff}
 
   <div class="relay" id="relay">
     <div class="relay-h">
-      <div><h3>共编接力 · 和 TA 一起编这一天</h3><p class="sd">你以某个分身视角补一句、或调解一下，生成接力码发给 TA；TA 打开看到同一份，再用自己分身视角补一句回传。串行接力，不用同时在线，也不用填问卷。</p></div>
-      <button class="btn sm" id="relayGen">生成接力码发给 TA →</button>
+      <div><h3>发链接共编 · 和 TA 看同一天</h3><p class="sd">补一句或调解一下，点一下生成「发给 TA 的链接」；TA 点开就是和你一模一样的一天、同一时刻，再以自己分身视角补一句回传。串行接力，不用同时在线，不用登录，也不用填问卷。</p></div>
+      <button class="btn sm" id="relayGen">生成发给 TA 的链接 →</button>
     </div>
     <div class="relay-box" id="relayBox">
+      <p class="small" style="margin:0 0 8px"><b>把上面这条链接发给对方</b>：他点开就是你现在看到的这一天（同一时刻、同一批对话、同一份「分析后的你俩」）。他在那边补一句 / 调解后，再点一次生成链接发回给你，你打开就接上了。链接只带这一天和画像，<b>不带 41 题原始答案</b>。</p>
       <div class="linkbox"><input id="relayLink" readonly><button class="btn sm" id="relayLinkCopy">复制链接</button></div>
-      <div class="linkbox"><input id="relayCode" readonly><button class="btn ghost sm" id="relayCodeCopy">复制接力码</button></div>
-      <p class="small">接力码只含这一天的聊天与日程，<b>不含 41 题原始答案</b>；微信发这串码最稳妥，发链接也行。</p>
+      <div class="linkbox"><input id="relayCode" readonly><button class="btn ghost sm" id="relayCodeCopy">复制接力码（备用）</button></div>
     </div>
   </div>
 
   <div class="sched" id="sched">
     <div class="sched-h">
-      <div><h3>今天他俩在干啥</h3><p class="sd">把真实作息填给分身，小人会按同一时刻各自做事、凑空聊天</p></div>
+      <div><h3>今天他俩在干啥</h3><p class="sd">每一格可以下拉选，也可以选「✎ 自己写…」直接输入这一刻在干嘛；填完点「按这份日程重演今天」，聊天和时间轴就照它走</p></div>
       <div class="sched-ops">
         <button class="btn ghost sm" id="schedWork">典型工作日</button>
         <button class="btn ghost sm" id="schedWeekend">周末</button>
@@ -775,6 +778,8 @@ var state = {
   mode: 'local',
   phase: 'collect',
   prof: null,
+  an: null,
+  cmp: null,
   day: 1,
   hist: {},
   viewDay: 1,
@@ -816,25 +821,69 @@ function dec(code) {
     return null;
   }
 }
-// 共编接力码 v2：只含当天时刻流快照，不含 41 题原始答案
+// 共编接力码 v2：只含当天时刻流快照 + 分析画像（压缩码），不含 41 题原始答案
+function relayDict(){
+  var d = [];
+  var add = function(arr){
+    if(!arr) return;
+    for(var i=0;i<arr.length;i++){
+      var s = arr[i];
+      if(typeof s === 'string' && d.indexOf(s) < 0) d.push(s);
+    }
+  };
+  for(var k in ACT_TALK) if(Object.prototype.hasOwnProperty.call(ACT_TALK, k)) add(ACT_TALK[k]);
+  add(REPLY_BUSY); add(SOFT); add(TENDER_DIRECT); add(TENDER_SHY); add(NUDGE); add(ASSURE); add(OPENUP); add(COOL); add(MEDIATE); add(HEAL);
+  add(CHECKIN); add(REPLY_SOFT); add(TEASE); add(SHARE); add(MORNING); add(MORNING_RE); add(['晚安呀，做个好梦', '嗯，晚安', '睡吧，明天再聊']);
+  for(var j=0;j<CHAIN.length;j++){
+    if(d.indexOf(CHAIN[j][0]) < 0) d.push(CHAIN[j][0]);
+    if(d.indexOf(CHAIN[j][1]) < 0) d.push(CHAIN[j][1]);
+  }
+  return d;
+}
+function schedCode(k){
+  for(var i=0;i<ACTS.length;i++) if(ACTS[i].k === k) return i;
+  return '~' + String(k || '自己安排');
+}
+function schedDecode(v){
+  if(typeof v === 'number') return ACTS[v] ? ACTS[v].k : '自己安排';
+  if(typeof v === 'string' && v.charAt(0) === '~') return v.slice(1) || '自己安排';
+  return v;
+}
+function timeCode(t){
+  var p = String(t).split(':');
+  return (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0);
+}
+function timeText(n){
+  n = n | 0;
+  var h = Math.floor(n / 60) % 24, m = n % 60;
+  return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+}
 function encRelay(){
   var day = state.viewDay, rec = state.hist[day];
   if(!rec) return '';
+  var dict = relayDict();
   var ms = [];
   for(var i=0;i<rec.moments.length;i++){
     var mm = rec.moments[i].msgs, arr = [];
     for(var j=0;j<mm.length;j++){
       var x = mm[j];
-      arr.push([x.who, x.text, x.time, x.ins || '']);
+      var idx = dict.indexOf(x.text);
+      arr.push([x.who === 'A' ? 0 : 1, idx >= 0 ? idx : x.text, timeCode(x.time), x.ins === 'A' ? 1 : (x.ins === 'B' ? 2 : 0)]);
     }
     ms.push(arr);
   }
+  var sA = [], sB = [];
+  for(var q=0;q<MOMENTS.length;q++){
+    sA.push(schedCode(rec.sched.A[q]));
+    sB.push(schedCode(rec.sched.B[q]));
+  }
   var o = {
-    d: day, s: rec.sched, m: ms,
+    d: day, s: {A: sA, B: sB}, m: ms,
     f: rec.friction ? 1 : 0, r: rec.resolved ? 1 : 0,
     fm: rec.frictionMoment, w: state.warm,
     by: state.insView || 'A'
   };
+  if(state.cmp) o.an = state.cmp;
   return 'v2' + enc(o).slice(2);
 }
 function decRelay(code){
@@ -872,49 +921,30 @@ function initFromHash() {
     }
   }
   var c = hashParam('c');
-  if(c){
-    if(decRelay(c)){ pendingRelay = c; return; }
-  }
-  var a = hashParam('a');
-  if (a) {
-    var o = dec(a);
-    if (o) {
-      state.A = o;
-      state.mode = 'a';
-      state.phase = 'collect';
-      state.who = 'B';
-      return;
-    }
+  if (c) {
+    if (decRelay(c)) { pendingRelay = c; return; }
   }
   var b = hashParam('b');
   if (b) {
     var _o = dec(b);
-    if (_o) {
+    if (_o && typeof _o === 'object' && !(_o instanceof Array)) {
       state.B = _o;
-      state.mode = 'local';
-      state.who = 'A';
-      state.prof = buildProfile(state.A, state.B);
-      state.phase = 'adopt';
-      return;
-    }
-  }
-  var r = hashParam('r');
-  if (r) {
-    var parts = r.split('.');
-    var x = dec(parts[0]),
-      y = dec(parts[1]);
-    if (x && y) {
-      state.A = x;
-      state.B = y;
-      state.mode = 'local';
-      state.who = 'A';
-      state.prof = buildProfile(x, y);
-      state.phase = 'adopt';
+      if (answered('A') >= Math.ceil(TOTAL * 0.6)) {
+        state.mode = 'local';
+        state.who = 'A';
+        state.prof = buildProfile(state.A, state.B);
+        state.phase = 'adopt';
+      } else {
+        state.mode = 'soloB';
+        state.who = 'B';
+        state.phase = 'collect';
+      }
+      save();
+      try { history.replaceState(null, '', baseURL()); } catch (e) {}
       return;
     }
   }
 }
-initFromHash();
 function answered(who) {
   return QS.filter(function (q) {
     var v = state[who][q.i];
@@ -988,20 +1018,26 @@ function updateBar() {
   bA.classList.toggle('on', state.who === 'A');
   bB.classList.toggle('on', state.who === 'B');
   // local：小贺只填自己这份、答案上锁；soloB：小丁只填自己这份；a：旧链路，A 已封存
-  bA.classList.toggle('locked', state.mode === 'soloB' || state.mode === 'a');
-  bB.classList.toggle('locked', state.mode === 'local');
+  bA.classList.toggle('locked', state.mode === 'soloB' || state.mode === 'a' || state.mode === 'relay');
+  bB.classList.toggle('locked', state.mode === 'local' || state.mode === 'relay');
   var who = state.who === 'A' ? '小贺' : '小丁';
-  document.getElementById('dockInfo').innerHTML = '当前：<b>' + who + '</b> · 已答 ' + answered('A') + ' + ' + answered('B') + ' 题' + (state.mode === 'local' ? '（小贺的答案已上锁，仅存本机）' : '') + (state.mode === 'soloB' ? '（小丁单独填写）' : '') + (state.mode === 'a' ? '（小贺的答案已封存）' : '');
+  document.getElementById('dockInfo').innerHTML = '当前：<b>' + who + '</b> · 已答 ' + answered('A') + ' + ' + answered('B') + ' 题' + (state.mode === 'local' ? '（小贺的答案已上锁，仅存本机）' : '') + (state.mode === 'soloB' ? '（小丁单独填写）' : '') + (state.mode === 'a' ? '（小贺的答案已封存）' : '') + (state.mode === 'relay' ? '（共编 TA 发来的这一天，看不到 TA 的原始答案）' : '');
   var sb = document.getElementById('shareBtn'),
     gb = document.getElementById('goBtn');
   var lc = document.getElementById('linkcard'),
     lk = document.getElementById('lockcard');
   if (state.mode === 'local') {
-    // 小贺：上锁，不导出任何链接/分享码
+    // 小贺：上锁，不导出任何链接/分享码；合并后只展示分析画像
     sb.style.display = 'none';
-    gb.style.display = 'none';
-    lk.classList.toggle('on', answered('A') >= Math.ceil(TOTAL * 0.6));
-    if (answered('A') >= Math.ceil(TOTAL * 0.6)) document.getElementById('entryHe').open = true;
+    if (state.an) {
+      gb.style.display = '';
+      gb.textContent = '按改后的我重新分析 →';
+      gb.disabled = answered('A') < Math.ceil(TOTAL * 0.6);
+    } else {
+      gb.style.display = 'none';
+    }
+    lk.classList.toggle('on', answered('A') >= Math.ceil(TOTAL * 0.6) && !state.an);
+    if (answered('A') >= Math.ceil(TOTAL * 0.6) && !state.an) document.getElementById('entryHe').open = true;
   } else if (state.mode === 'soloB') {
     // 小丁：填完生成只含 B 的分享码发给小贺
     sb.style.display = '';
@@ -1009,6 +1045,10 @@ function updateBar() {
     lk.classList.remove('on');
     sb.disabled = answered('B') < Math.ceil(TOTAL * 0.6);
     sb.textContent = answered('B') < Math.ceil(TOTAL * 0.6) ? '先填完小丁这份，再生成分享码' : '生成发给小贺的分享码 →';
+  } else if (state.mode === 'relay') {
+    sb.style.display = 'none';
+    gb.style.display = 'none';
+    lk.classList.remove('on');
   } else {
     // mode==='a' 旧链路兼容
     sb.style.display = 'none';
@@ -1020,8 +1060,8 @@ function updateBar() {
 }
 Array.prototype.forEach.call(document.querySelectorAll('.wbtn'), function (b) {
   b.onclick = function () {
-    if ((state.mode === 'a' || state.mode === 'soloB') && b.dataset.who === 'A') return;
-    if (state.mode === 'local' && b.dataset.who === 'B') return;
+    if ((state.mode === 'a' || state.mode === 'soloB' || state.mode === 'relay') && b.dataset.who === 'A') return;
+    if ((state.mode === 'local' || state.mode === 'relay') && b.dataset.who === 'B') return;
     state.who = b.dataset.who;
     save();
     render();
@@ -1041,6 +1081,8 @@ document.getElementById('clearBtn').onclick = function () {
     mode: 'local',
     phase: 'collect',
     prof: null,
+    an: null,
+    cmp: null,
     day: 1,
     hist: {},
     viewDay: 1,
@@ -1074,15 +1116,18 @@ function showPhase(ph) {
 }
 function showBanner() {
   var b = document.getElementById('banner');
-  if (state.mode === 'local' && answered('A') >= Math.ceil(TOTAL * 0.6)) {
+  if (state.mode === 'relay') {
     b.className = 'banner on';
-    b.innerHTML = '<b>小贺的答案已上锁，只留在这台设备。</b> 不会生成链接或分享码发给小丁；等小丁单独填完把他的分享码发来，在页面顶部「我是小贺」处粘贴，就在你这边合并生成聊天。';
+    b.innerHTML = '<b>你正在共编 TA 发来的这一天。</b> 界面和 TA 看到的一样：可以补一句、调解、改日程重演或过一天；玩完点「生成发给 TA 的链接」发回去，TA 打开就接上了。你看不到 TA 的原始答案，只看得到这份「分析后的你俩」。';
+  } else if (state.mode === 'local' && answered('A') >= Math.ceil(TOTAL * 0.6)) {
+    b.className = 'banner on';
+    b.innerHTML = '<b>小贺的答案已上锁，只留在这台设备。</b> 不会生成链接或分享码发给小丁。等小丁填完把他的分享码/链接发来，在页面顶部「我是小贺」处粘贴，就在你这边合并——合并后界面只呈现「分析后的你俩」，不会展示小丁填的原文。';
   } else if (state.mode === 'soloB') {
     b.className = 'banner on';
-    b.innerHTML = '<b>小丁，只填你自己这份就好。</b> 填完点底部「生成发给小贺的分享码」，把那串码发微信给小贺；你不用、也看不到小贺的答案。';
+    b.innerHTML = '<b>小丁，只填你自己这份就好。</b> 填完点「生成发给小贺的分享码」，把码或链接发微信给小贺；你不用、也看不到小贺的答案。小贺那边合并后，界面只会展示分析后的你俩，不会展示你的原文。';
   } else if (state.mode === 'a') {
     b.className = 'banner on';
-    b.innerHTML = '<b>小贺已经把心里的答案交给你了。</b> TA 那份已封存，你可以点开「小贺」看 TA 怎么答；现在只需填<b>你自己（小丁）</b>这份，填完就能采纳成档案、生成聊天。';
+    b.innerHTML = '<b>正在补小丁这份答案。</b> 小贺的答案已封存，界面只展示分析后的你俩，不展开任何一方原文；填完就能生成聊天。';
   } else b.className = 'banner';
 }
 function copyField(inp, btn, label) {
@@ -1112,7 +1157,7 @@ function copyField(inp, btn, label) {
   }
 }
 
-// ---------- 采纳：从答案提炼档案与素材 ----------
+// ---------- 采纳：从答案提炼「分析后的你俩」（只输出结论，不外露原文） ----------
 function optText(qIdx, val) {
   var q = QS[qIdx];
   if (!q || q.ty === 'o') return '';
@@ -1123,128 +1168,248 @@ function optText(qIdx, val) {
   }
   return q.o[val] || '';
 }
-function openAnswer(who, partial) {
-  for (var i = 0; i < QS.length; i++) if (QS[i].ty === 'o' && typeof state[who][i] === 'string' && state[who][i].trim() && state[who][i].trim().length >= partial) return state[who][i].trim();
-  return '';
-}
-function pickStyle(who) {
-  var a = state[who];
-  var expr = openAnswerObj(a, 4, '表达情绪和喜欢');
-  if (/不.{0,2}说|不太表达|默默|不做声|藏/.test(expr)) return '含蓄克制，习惯把心意藏在动作里';
-  if (/直接|会说|讲出来|直球/.test(expr)) return '直球，喜欢把话说明白';
-  return (optText(2, a[2]) || '表达不急不缓').replace('直接说出口', '偏直接');
-}
-function buildProfile(A, B) {
-  var pa = {},
-    pb = {};
-  [['A', pa], ['B', pb]].forEach(function (_ref) {
-    var _ref2 = _slicedToArray(_ref, 2),
-      w = _ref2[0],
-      p = _ref2[1];
-    var a = state[w];
-    p.name = w === 'A' ? '小贺' : '小丁';
-    p.temper = optText(5, a[5]) || '没选性格词';
-    p.style = pickStyle(w);
-    p.attach = optText(6, a[6]) || '';
-    p.conflict = optText(11, a[11]) || '';
-    p.want = optText(20, a[20]) || '';
-    p.view = openAnswerObj(a, 2, '是怎样的人') || '';
-    p.expr = openAnswerObj(a, 4, '表达情绪和喜欢') || '';
-    p.heart = openAnswerObj(a, 3, '心里一动') || '';
-    p.unsaid = openAnswerObj(a, 3, '没说出口') || '';
-    p.meme = openAnswerObj(a, 2, '小梗') || '';
-  });
-  // 素材池：优先来自两人真实答案
-  var topics = [];
-  var acts = (state.A[18] || 0) | (state.B[18] || 0);
-  for (var i = 0; i < QS[18].o.length; i++) if (acts & 1 << i) topics.push(QS[18].o[i]);
-  var rhythms = (state.A[19] || 0) | (state.B[19] || 0);
-  var statusPool = [];
-  var rhythmMap = [[0, '上班中'], [1, '打游戏'], [3, '有点累'], [4, '出差'], [6, '约会了']];
-  rhythmMap.forEach(function (_ref3) {
-    var _ref4 = _slicedToArray(_ref3, 2),
-      i = _ref4[0],
-      s = _ref4[1];
-    if (rhythms & 1 << i) statusPool.push(s);
-  });
-  if (!statusPool.length) statusPool.push('心情好', '上班中', '打游戏');
-  // 真实素材事件（简答里的心动/梗/习惯）
-  var realEvents = [];
-  [state.A, state.B].forEach(function (a) {
-    var heart = openAnswerObj(a, 4, '最近一次让你心里一动的细节');
-    var meme = openAnswerObj(a, 6, '只有懂的人才懂');
-    if (heart) realEvents.push({
-      t: '想起那天',
-      s: '那天的小细节',
-      from: heart,
-      real: true
-    });
-    if (meme) realEvents.push({
-      t: '你俩的小默契',
-      s: '只有懂的人才懂',
-      from: meme,
-      real: true
-    });
-  });
-  var conflicts = [];
-  var cA = openAnswerObj(state.A, 1, '最大的矛盾和差异'),
-    cB = openAnswerObj(state.B, 1, '最大的矛盾和差异');
-  if (cA) conflicts.push(cA);
-  if (cB) conflicts.push(cB);
-  var endings = [];
-  var eA = openAnswerObj(state.A, 2, '走到什么样的结局'),
-    eB = openAnswerObj(state.B, 2, '走到什么样的结局');
-  if (eA) endings.push(eA);
-  if (eB) endings.push(eB);
-  var unsaid = [];
-  var uA = openAnswerObj(state.A, 5, '没说出口'),
-    uB = openAnswerObj(state.B, 5, '没说出口');
-  if (uA) unsaid.push(uA);
-  if (uB) unsaid.push(uB);
-  return {
-    pa: pa,
-    pb: pb,
-    topics: topics,
-    statusPool: statusPool,
-    realEvents: realEvents,
-    conflicts: conflicts,
-    endings: endings,
-    unsaid: unsaid
-  };
-}
-function openAnswerObj(a, partial, kw) {
+function openAnswerObj(a, kw) {
   for (var i = 0; i < QS.length; i++) if (QS[i].ty === 'o' && QS[i].t.indexOf(kw) >= 0 && typeof a[i] === 'string' && a[i].trim()) return a[i].trim();
   return '';
 }
-function renderAdopt() {
-  var p = state.prof;
-  var card = function card(x, b) {
-    return '<div class="pcard' + (b ? ' b' : '') + '"><div class="ph"><i></i>' + x.name + '的分身</div>' + '<div class="kv"><b>性格底色：</b>' + esc(x.temper) + '</div>' + '<div class="kv"><b>表达风格：</b>' + esc(x.style) + '</div>' + '<div class="kv"><b>安全感：</b>' + esc(x.attach) + '　<b>闹别扭时：</b>' + esc(x.conflict) + '</div>' + '<div class="kv"><b>最希望被对待：</b>' + esc(x.want) + '</div>' + (x.view ? '<div class="kv"><b>TA 眼里的' + (b ? '小贺' : '小丁') + '：</b></div><div class="quote">' + esc(x.view) + '</div>' : '') + '</div>';
+function hasWord(s, arr) {
+  for (var i = 0; i < arr.length; i++) if (s.indexOf(arr[i]) >= 0) return true;
+  return false;
+}
+var PERSONA_TXT = ['慢热自持', '外放爽朗', '细腻敏感', '松弛独立', '认真较真', '黏人重感情'];
+var EXPR_TXT = ['直球，喜欢把话说明白', '含蓄克制，把在意放进细节里', '用玩笑和逗趣表达在意', '黏人，主动靠近才安心', '不太会说，情绪常藏在心里', '不急不缓，看气氛表达'];
+var ATTACH_TXT = ['需要常被回应，忙起来会不踏实', '偶尔需要确认，但能自己缓住', '心里有底，不太反复确认'];
+var CONF_TXT = ['有压力时先沉默，需要缓一缓', '有分歧会当场说开，不留到隔夜', '愿意先退一步，不爱争输赢', '嘴硬心软，过后才慢慢软下来', '先放一放，等情绪落了再谈'];
+var WANT_TXT = ['需要被及时回应、有确定感', '需要被记得、被放在心上', '需要一点自己的空间', '不舒服时需要先一个人待会儿', '需要有人一起拿主意', '需要被温柔地接住'];
+var TAG_TXT = ['饭搭子', '宅家搭子', '出门搭子', '各忙各的也安心', '还在找共同节奏'];
+var CLASH_K = ['见面太少', '节奏对不上', '回应太慢', '温度不一样', '日子里的细账'];
+var CLASH_S = ['距离把很多小事放大了，见面的时间总不够用', '各自忙起来节奏一错位，等回应的那个会先多想', '消息和回应慢了半拍时，容易把沉默当成不在意', '一个热一点、一个慢一点，表达的温度常不在同一档', '落到过日子的细节上，两个人的默认习惯不太一样'];
+var HURT_S = ['被敷衍或被冷着，比事情本身更让人难受', '旧事被翻出来时，很难立刻缓下来', '话说重了，会记很久'];
+var SCENE_TXT = ['一起吃饭时的小事', '聊到深夜还舍不得结束', '在路上被惦记的瞬间', '忽然被放在心上的一件小事', '待在一起就很安心', '日常里不起眼的小事'];
+var WISH_TXT = ['把日子稳稳过下去', '想一直保有热乎劲儿', '想一起变成更好的人', '不预设，顺着感情走', '还在慢慢确认'];
+
+function descOf(w, a) {
+  a = a || {};
+  var name = w === 'A' ? '小贺' : '小丁';
+  // 表达方式
+  var expr = openAnswerObj(a, '表达情绪和喜欢');
+  var q2 = a[2], mode = 5;
+  if (q2 === 0 || hasWord(expr, ['直接说', '会说出口', '直球', '主动说'])) mode = 0;
+  else if (q2 === 1 || hasWord(expr, ['默默', '做点', '行动', '做出来', '细节'])) mode = 1;
+  else if (q2 === 2 || hasWord(expr, ['逗', '玩笑', '打趣'])) mode = 2;
+  else if (q2 === 3 || hasWord(expr, ['黏', '多找', '主动找', '贴着'])) mode = 3;
+  else if (q2 === 4 || hasWord(expr, ['不太会', '不太说', '不会表达', '不太表达'])) mode = 4;
+  // 依恋需要
+  var sc = 0;
+  if (a[6] === 2) sc += 2; else if (a[6] === 0) sc += 1; else if (a[6] === 1) sc -= 1;
+  if (a[7] === 0) sc += 2; else if (a[7] === 2) sc += 1; else if (a[7] === 1 || a[7] === 3) sc -= 1;
+  if (a[9] === 2) sc += 1; else if (a[9] === 3) sc -= 1;
+  if (a[10] === 0 || a[10] === 1) sc += 1; else if (a[10] === 2) sc -= 1;
+  var nk = sc >= 3 ? 0 : (sc <= 0 ? 2 : 1);
+  // 冲突时的样子
+  var ck = 4;
+  if (a[12] === 1 || a[12] === 3 || a[11] === 1) ck = 0;
+  else if (a[12] === 0 || a[11] === 0 || a[33] === 3) ck = 1;
+  else if (a[15] === 2 || a[33] === 0) ck = 2;
+  else if (a[15] === 1 || a[33] === 2) ck = 3;
+  // 最需要的对待
+  var w20 = a[20] || 0, wt = 5;
+  if ((w20 & (1 << 4)) || (w20 & (1 << 5))) wt = 0;
+  else if ((w20 & (1 << 1)) || (w20 & (1 << 2)) || (w20 & (1 << 0))) wt = 1;
+  else if (w20 & (1 << 3)) wt = 2;
+  else if (a[13] === 1) wt = 3;
+  else if (a[13] === 2) wt = 4;
+  // 性格底色（归成类别，不罗列原词）
+  var m = a[5] || 0;
+  var cats = [
+    { s: ((m >> 2) & 1) + ((m >> 0) & 1), i: 0 },
+    { s: ((m >> 1) & 1) + ((m >> 3) & 1) + ((m >> 10) & 1), i: 1 },
+    { s: ((m >> 4) & 1) + ((m >> 12) & 1) + ((m >> 7) & 1), i: 2 },
+    { s: ((m >> 8) & 1) + ((m >> 5) & 1) + ((m >> 13) & 1), i: 3 },
+    { s: ((m >> 11) & 1) + ((m >> 6) & 1), i: 4 },
+    { s: (m >> 9) & 1, i: 5 }
+  ];
+  cats.sort(function (x, y) { return y.s - x.s; });
+  var p1 = -1, p2 = -1;
+  for (var i = 0; i < cats.length; i++) {
+    if (cats[i].s > 0) {
+      if (p1 < 0) p1 = cats[i].i;
+      else if (p2 < 0) { p2 = cats[i].i; break; }
+    }
+  }
+  return { name: name, p1: p1, p2: p2, m: mode, nk: nk, ck: ck, w: wt };
+}
+function buildCmp(A, B) {
+  A = A || {}; B = B || {};
+  var da = descOf('A', A), db = descOf('B', B);
+  var acts = (A[18] || 0) | (B[18] || 0);
+  var tg = [];
+  if (acts & 1) tg.push(0);
+  if (acts & ((1 << 1) | (1 << 3))) tg.push(1);
+  if (acts & ((1 << 2) | (1 << 4) | (1 << 6) | (1 << 7))) tg.push(2);
+  if (acts & ((1 << 5) | (1 << 8))) tg.push(3);
+  if (!tg.length) tg.push(4);
+  var scenes = [];
+  function pushIdx(arr, x) { for (var k = 0; k < arr.length; k++) if (arr[k] === x) return; arr.push(x); }
+  [A, B].forEach(function (a) {
+    var h = openAnswerObj(a, '心里一动');
+    if (!h) return;
+    var lab = 5;
+    if (hasWord(h, ['饭', '吃', '做饭', '菜', '外卖', '早餐', '夜宵'])) lab = 0;
+    else if (hasWord(h, ['晚安', '聊', '消息', '电话', '语音', '视频', '打字'])) lab = 1;
+    else if (hasWord(h, ['路', '接', '送', '伞', '雨', '地铁', '公交', '等'])) lab = 2;
+    else if (hasWord(h, ['礼物', '花', '惊喜', '买', '快递'])) lab = 3;
+    else if (hasWord(h, ['抱', '牵', '手', '靠', '陪', '摸头'])) lab = 4;
+    pushIdx(scenes, lab);
+  });
+  var clashes = [], hurts = [];
+  var ct = openAnswerObj(A, '最大的矛盾和差异') + ' ' + openAnswerObj(B, '最大的矛盾和差异');
+  if (hasWord(ct, ['异地', '距离', '见不到', '见不', '不在身边'])) pushIdx(clashes, 0);
+  if (hasWord(ct, ['忙', '加班', '时间', '工作', '节奏'])) pushIdx(clashes, 1);
+  if (hasWord(ct, ['消息', '回', '冷', '不理', '敷衍', '电话'])) pushIdx(clashes, 2);
+  if (hasWord(ct, ['性格', '脾气', '急', '慢', '主动', '表达', '话少', '话多'])) pushIdx(clashes, 3);
+  if (hasWord(ct, ['钱', '消费', '花', '习惯', '家务', '生活'])) pushIdx(clashes, 4);
+  if (!clashes.length) pushIdx(clashes, 1);
+  var hurt = (A[16] | B[16]) || 0;
+  if (hurt & ((1 << 0) | (1 << 1))) pushIdx(hurts, 0);
+  if (hurt & (1 << 2)) pushIdx(hurts, 1);
+  if (hurt & (1 << 4)) pushIdx(hurts, 2);
+  var wishes = [];
+  [A, B].forEach(function (a) {
+    var e = openAnswerObj(a, '走到什么样的结局');
+    var q24 = a[24];
+    var lab = -1;
+    if (q24 === 0 || hasWord(e, ['细水长流', '稳定', '稳稳', '平淡', '长久', '踏实'])) lab = 0;
+    else if (q24 === 1 || hasWord(e, ['热闹', '热烈', '一直'])) lab = 1;
+    else if (q24 === 2 || hasWord(e, ['更好', '成长', '进步', '一起变'])) lab = 2;
+    else if (q24 === 3 || hasWord(e, ['顺其自然', '随缘', '不预设'])) lab = 3;
+    else if (q24 === 4 || hasWord(e, ['不敢', '没想', '不知道'])) lab = 4;
+    else if (e) lab = 0;
+    if (lab >= 0) pushIdx(wishes, lab);
+  });
+  return {
+    q: [da.p1, da.p2, da.m, da.nk, da.ck, da.w],
+    w: [db.p1, db.p2, db.m, db.nk, db.ck, db.w],
+    g: tg, c: clashes, e: hurts, s: scenes, z: wishes, t: acts
   };
-  document.getElementById('adoptCards').innerHTML = card(p.pa, false) + card(p.pb, true);
+}
+function personaText(p1, p2) {
+  if (p1 < 0) return '底色还没显形';
+  return PERSONA_TXT[p1] + (p2 >= 0 ? ' · ' + PERSONA_TXT[p2] : '');
+}
+function phraseOf(mk) {
+  if (mk === 0) return '把喜欢说在明面上';
+  if (mk === 1) return '把喜欢放进细节里';
+  if (mk === 2) return '用玩笑靠近';
+  if (mk === 3) return '靠主动靠近确认在意';
+  if (mk === 4) return '把情绪藏得比较深';
+  return '按自己的节奏表达';
+}
+function expandAnalysis(cmp) {
+  if (!cmp || !cmp.q || !cmp.w) return null;
+  var mkP = function (c) {
+    var mk = typeof c[2] === 'number' ? c[2] : 5;
+    var nk = typeof c[3] === 'number' ? c[3] : 1;
+    return {
+      r: personaText(c[0], c[1]),
+      e: EXPR_TXT[mk] || EXPR_TXT[5],
+      n: ATTACH_TXT[nk] || ATTACH_TXT[1],
+      c: CONF_TXT[c[4]] || CONF_TXT[4],
+      w: WANT_TXT[c[5]] || WANT_TXT[5],
+      mk: mk, nk: nk
+    };
+  };
+  var pa = mkP(cmp.q), pb = mkP(cmp.w);
+  var tg = [], fr = [], cf = [], gl = [], cz = [], topics = [], i;
+  for (i = 0; i < (cmp.g || []).length; i++) tg.push(TAG_TXT[cmp.g[i]] || TAG_TXT[4]);
+  for (i = 0; i < (cmp.c || []).length; i++) {
+    cf.push(CLASH_K[cmp.c[i]] || CLASH_K[1]);
+    fr.push(CLASH_S[cmp.c[i]] || CLASH_S[1]);
+  }
+  for (i = 0; i < (cmp.e || []).length; i++) fr.push(HURT_S[cmp.e[i]] || HURT_S[0]);
+  for (i = 0; i < (cmp.s || []).length; i++) gl.push(SCENE_TXT[cmp.s[i]] || SCENE_TXT[5]);
+  for (i = 0; i < (cmp.z || []).length; i++) cz.push(WISH_TXT[cmp.z[i]] || WISH_TXT[0]);
+  for (i = 0; i < QS[18].o.length; i++) if ((cmp.t || 0) & (1 << i)) topics.push(QS[18].o[i]);
+  if (!fr.length) fr.push(CLASH_S[1]);
+  if (!cf.length) cf.push(CLASH_K[1]);
+  var styleLine = '小贺' + phraseOf(pa.mk) + '，小丁' + phraseOf(pb.mk) + '。' + (pa.mk === pb.mk ? '两个人的表达频道接近，很多话不用翻译。' : '一个偏' + ((pa.mk === 1 || pa.mk === 4) ? '收' : '放') + '、一个偏' + ((pb.mk === 1 || pb.mk === 4) ? '收' : '放') + '，需要偶尔替对方翻译一下。');
+  var attachLine;
+  if (pa.nk === 0 && pb.nk === 0) attachLine = '两个人都需要被回应，忙起来时容易同时多想；先把「我在」说出口，能省掉大半内耗。';
+  else if (pa.nk === 0) attachLine = '小贺更需要被及时回应，忙起来容易不安；小丁心里更有底，别把这份笃定当成不在意。';
+  else if (pb.nk === 0) attachLine = '小丁更需要被及时回应，忙起来容易不安；小贺心里更有底，别把这份笃定当成不在意。';
+  else if (pa.nk === 2 && pb.nk === 2) attachLine = '两个人都不是会反复确认的类型，各自有底，也愿意给彼此空间。';
+  else attachLine = '一个偶尔需要确认、一个相对有底，节奏错开时，多说一句「在忙，晚点回」就够。';
+  var tgt = tg.join('、');
+  var lines = [
+    styleLine,
+    '最自然的相处是' + tgt + '；' + ((cmp.t || 0) & (1 << 8) ? '既享受凑在一起，也受得了各忙各的。' : '凑在一起的时间，就是关系充电的方式。'),
+    attachLine,
+    '会硌到的地方：' + fr[0] + '。' + (fr[1] ? '另外，' + fr[1] + '。' : ''),
+    '对以后，' + (cz.length ? cz.join('；') : '顺着感情慢慢走') + '。'
+  ];
+  var h;
+  if (pa.mk === pb.mk) h = '表达频道相近的一对，' + (((cmp.t || 0) & (1 << 8)) ? '各自独立也彼此牵挂' : '把普通日子过得有来有往');
+  else if (pa.nk === 0 || pb.nk === 0) h = '一个更主动靠近、一个更有底的一对，把喜欢落在细节里';
+  else if ((cmp.t || 0) & (1 << 8)) h = '各自有节奏、又愿意互相靠拢的一对';
+  else h = '把喜欢放进日常的一对';
+  return { h: h, lines: lines, pa: pa, pb: pb, tg: tg, fr: fr, cf: cf, gl: gl, cz: cz, topics: topics, re: gl };
+}
+function profFromAnalysis(an) {
+  var pa = an && an.pa ? an.pa : { r: '', e: '', n: '', c: '', w: '' };
+  var pb = an && an.pb ? an.pb : { r: '', e: '', n: '', c: '', w: '' };
+  var re = [], gl = an && an.gl ? an.gl : [];
+  for (var i = 0; i < gl.length; i++) re.push({ from: gl[i] });
+  return {
+    pa: { name: '小贺', temper: pa.r, style: pa.e, attach: pa.n, conflict: pa.c, want: pa.w },
+    pb: { name: '小丁', temper: pb.r, style: pb.e, attach: pb.n, conflict: pb.c, want: pb.w },
+    topics: an && an.topics ? an.topics : [],
+    realEvents: re,
+    conflicts: an && an.cf ? an.cf : [],
+    endings: [],
+    unsaid: [],
+    an: an
+  };
+}
+function buildProfile(A, B) {
+  var cmp = buildCmp(A || state.A || {}, B || state.B || {});
+  state.cmp = cmp;
+  var an = expandAnalysis(cmp);
+  state.an = an;
+  state.prof = profFromAnalysis(an);
+  return state.prof;
+}
+function renderAdopt() {
+  if (!state.an && state.A && state.B && (answered('A') >= Math.ceil(TOTAL * 0.6) || answered('B') >= Math.ceil(TOTAL * 0.6))) {
+    try { buildProfile(state.A, state.B); } catch (e) {}
+  }
+  var an = state.an || (state.prof && state.prof.an);
+  var bc = document.getElementById('backCollect');
+  if (bc) bc.style.display = state.mode === 'relay' ? 'none' : '';
+  if (!an) {
+    document.getElementById('adoptNarr').innerHTML = '<p class="sd">还没有可展示的分析画像。</p>';
+    document.getElementById('adoptCards').innerHTML = '';
+    document.getElementById('adoptMat').innerHTML = '';
+    return;
+  }
+  var narr = '<div class="an-h">' + esc(an.h) + '</div>';
+  for (var i = 0; i < an.lines.length; i++) narr += '<p class="an-p">' + esc(an.lines[i]) + '</p>';
+  document.getElementById('adoptNarr').innerHTML = narr;
+  var card = function (x, nm, b) {
+    return '<div class="pcard' + (b ? ' b' : '') + '"><div class="ph"><i></i>' + nm + '的分身</div>' +
+      '<div class="kv"><b>底色：</b>' + esc(x.r) + '</div>' +
+      '<div class="kv"><b>表达：</b>' + esc(x.e) + '</div>' +
+      '<div class="kv"><b>安全感：</b>' + esc(x.n) + '</div>' +
+      '<div class="kv"><b>压力下：</b>' + esc(x.c) + '</div>' +
+      '<div class="kv"><b>最需要：</b>' + esc(x.w) + '</div></div>';
+  };
+  document.getElementById('adoptCards').innerHTML = card(an.pa, '小贺', false) + card(an.pb, '小丁', true);
   var mat = '';
-  if (p.topics.length) mat += '<div class="kv"><b>常一起做的事：</b><span class="tags">' + p.topics.map(function (t) {
-    return '<span class="tag">' + esc(t) + '</span>';
-  }).join('') + '</span></div>';
-  if (p.conflicts.length) mat += '<div class="kv"><b>你俩真实的小矛盾：</b></div>' + p.conflicts.map(function (c) {
-    return '<div class="quote">' + esc(c) + '</div>';
-  }).join('');
-  if (p.endings.length) mat += '<div class="kv"><b>你俩想走到的样子：</b></div>' + p.endings.map(function (c) {
-    return '<div class="quote">' + esc(c) + '</div>';
-  }).join('');
-  if (p.realEvents.length) mat += '<div class="kv"><b>从答案里长出的日常细节：</b></div>' + p.realEvents.map(function (e) {
-    return '<div class="quote">' + esc(e.from) + '</div>';
-  }).join('');
-  if (p.unsaid.length) mat += '<div class="kv"><b>那句没说出口的话（也许某天分身会替你说）：</b></div>' + p.unsaid.map(function (c) {
-    return '<div class="quote">' + esc(c) + '</div>';
-  }).join('');
-  if (!mat) mat = '<div class="kv">你填的第 07 组简答越多，这里的素材就越丰富，聊天也越像你俩。</div>';
+  mat += '<div class="kv"><b>日常同频：</b><span class="tags">' + an.tg.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</span></div>';
+  if (an.fr && an.fr.length) mat += '<div class="kv" style="margin-top:10px"><b>磨合点（提炼）：</b></div>' + an.fr.map(function (t) { return '<div class="quote">' + esc(t) + '</div>'; }).join('');
+  if (an.gl && an.gl.length) mat += '<div class="kv" style="margin-top:10px"><b>心动的场景：</b><span class="tags">' + an.gl.map(function (t) { return '<span class="tag b">' + esc(t) + '</span>'; }).join('') + '</span></div>';
+  if (an.cz && an.cz.length) mat += '<div class="kv" style="margin-top:10px"><b>对以后的方向：</b><span class="tags">' + an.cz.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</span></div>';
+  mat += '<p class="sd" style="margin-top:10px">以上都是从两份答案里提炼出的结论，不展示任何一方填写的原文；分身会照着这份画像说话、闹别扭、和好，而不是复述答案。</p>';
   document.getElementById('adoptMat').innerHTML = mat;
-  // 回传码：把 B 的答案编码，A 用本地 A 合并
-  var bCode = enc(state.B);
-  document.getElementById('blInput').value = baseURL() + '#b=' + bCode;
-  document.getElementById('blCode').value = bCode;
-  document.getElementById('backLink').style.display = state.mode === 'a' ? 'block' : 'none';
 }
 
 // ---------- 时刻流 / 平行实况：真实日程 + 真实答案驱动 ----------
@@ -1293,7 +1458,9 @@ var ACTS = [
 ];
 function actOf(k){
   for(var i=0;i<ACTS.length;i++) if(ACTS[i].k===k) return ACTS[i];
-  return ACTS[8];
+  k = k || '自己安排';
+  var busy = /会|忙|加班|工作|上班|课|考试|值班|应酬|开车|健身|跑步|练|洗澡|睡|出差|写|改|看病|医院/.test(k) ? 1 : 0;
+  return { k: k, busy: busy, where: '', par: busy ? '手上正忙，回头再看' : '一边忙自己的，一边聊' };
 }
 function defaultSched(){
   return {
@@ -1309,15 +1476,11 @@ function weekendSched(){
 }
 function profileSched(){
   var s = defaultSched();
-  var rh = (state.A[19]||0)|(state.B[19]||0);
-  var acts = (state.A[18]||0)|(state.B[18]||0);
-  if(rh & 1<<0){ s.A[5]='今天加班'; s.A[6]='今天加班'; }
-  if(rh & 1<<1){ s.B[9]='打游戏'; s.B[10]='打游戏'; }
-  if(rh & 1<<3){ s.A[8]='有点累想躺'; }
-  if(rh & 1<<4){ s.A[1]='出差路上'; s.A[2]='出差路上'; }
-  if(acts & 1<<1){ s.A[10]='看剧'; s.B[10]='看剧'; }
-  else if(acts & 1<<3){ s.B[10]='打游戏'; }
-  if(acts & 1<<2){ s.A[11]='散步'; s.B[11]='散步'; }
+  var tp = (state.prof && state.prof.topics ? state.prof.topics : []).join('|');
+  if(/打游戏/.test(tp)){ s.B[9]='打游戏'; s.B[10]='打游戏'; }
+  if(/看剧/.test(tp)){ s.A[10]='看剧'; s.B[10]='看剧'; }
+  if(/散步/.test(tp)){ s.A[11]='散步'; s.B[11]='散步'; }
+  if(/一起吃饭/.test(tp)){ s.A[4]='吃午饭'; }
   return s;
 }
 function varySched(base){
@@ -1343,6 +1506,13 @@ function varySched(base){
   return s;
 }
 var ACT_TALK = {
+  '睡懒觉':['还赖在床上','补觉中，舍不得起','刚醒，还在缓'],
+  '洗漱出门':['刚爬起来收拾','洗漱完就出门','早，准备走啦'],
+  '开车通勤':['开车呢，到公司回你','路上有点堵，先不说了','红灯，偷空回一句'],
+  '吃午饭':['开饭啦，先吃两口','午饭还行，你吃了吗','一边吃一边跟你聊'],
+  '收拾下班':['收个包准备走','关电脑啦，准备下班','今天终于忙完，走人'],
+  '午后犯困':['下午好困，撑着眼皮','刚差点趴桌上睡着','犯困中，跟我说说话提提神'],
+  '洗澡':['去冲个澡，出来聊','一身汗，先洗一下','马上洗完，等我'],
   '刷抖音':['刷到一个视频笑死，发你看看','这条也太像我俩了','随便划着划着就半小时了'],
   '地铁通勤':['刚挤上车，找个角落','信号忽好忽坏，见谅','到站跟你说'],
   '今天加班':['还在改…你先别等我','工位就剩我了','估计还得一会儿，先忙'],
@@ -1363,16 +1533,36 @@ var ACT_TALK = {
   '睡前窝着':['钻被窝了','躺着跟你说话最舒服','今天也陪着你睡'],
   '说晚安睡了':['晚安，明天见','睡啦，梦里见','早点休息呀']
 };
-var REPLY_BUSY = ['嗯嗯，先忙','等你，不着急','好的，回头说','收到～'];
-var SOFT = ['哈哈，也是','突然想到你','嗯，我记着呢','跟你说这些还挺舒服的','在呢，一直在'];
-var TENDER_DIRECT = ['想你了','在干嘛呀，报备一下','有点想见你'];
-var TENDER_SHY = ['也没啥，就是想跟你说两句','路过的时候想起上次','你那边还好吗'];
-var NUDGE = ['你是不是有点忙呀','怎么半天没回','是不是我哪句说多了','感觉你今天有点淡'];
-var ASSURE = ['没有呀，刚在忙','想多啦，我好好的','等下手头完就回你','不是冲你，真没事'];
-var OPENUP = ['刚才我语气有点重，不是那个意思','我想了想，是我急了','有话还是慢慢说开吧'];
-var COOL = ['……','我先不说了','过会儿再聊吧'];
-var MEDIATE = ['哎，其实谁也没往心里去，就是都等对方先开口','我刚那句说得也不好，算啦','要不要晚上慢慢说'];
-var HEAL = ['……过了一会儿','你刚那句，我想了想，是我多想了','也没那么大事，找你说话吧','倒了杯水，气顺了点'];
+var REPLY_BUSY = ['嗯嗯，先忙', '等你，不着急', '好的，回头说', '收到～', '等我一下，很快', '先这样，忙完找你'];
+var SOFT = ['哈哈，也是', '突然想到你', '嗯，我记着呢', '跟你说这些还挺舒服的', '在呢，一直在', '其实刚就在等你消息', '这么说我也安心了', '好，那就听你的'];
+var TENDER_DIRECT = ['想你了', '在干嘛呀，报备一下', '有点想见你', '今天也很喜欢你'];
+var TENDER_SHY = ['也没啥，就是想跟你说两句', '路过的时候想起上次', '你那边还好吗', '看到个东西，觉得你会喜欢'];
+var NUDGE = ['你是不是有点忙呀', '怎么半天没回', '是不是我哪句说多了', '感觉你今天有点淡', '在忙的话也说一声嘛'];
+var ASSURE = ['没有呀，刚在忙', '想多啦，我好好的', '等下手头完就回你', '不是冲你，真没事', '刚没看手机，别多想'];
+var OPENUP = ['刚才我语气有点重，不是那个意思', '我想了想，是我急了', '有话还是慢慢说开吧', '刚那句话不算，我重新说'];
+var COOL = ['……', '我先不说了', '过会儿再聊吧', '算了，没事'];
+var MEDIATE = ['哎，其实谁也没往心里去，就是都等对方先开口', '我刚那句说得也不好，算啦', '要不要晚上慢慢说'];
+var HEAL = ['……过了一会儿', '你刚那句，我想了想，是我多想了', '也没那么大事，找你说话吧', '倒了杯水，气顺了点'];
+var CHECKIN = ['今天怎么样呀', '忙完了没', '你在干嘛呢', '刚想起你', '今天顺利吗', '吃了没呀', '在忙啥呢', '这会儿空吗'];
+var REPLY_SOFT = ['刚忙完，你呢', '正在想你', '快好啦，等我', '没什么，就是想跟你说说话', '刚还想着找你', '在呢，你说', '还好，看到你消息就更好了'];
+var TEASE = ['你今天话好多呀', '是不是又想我了', '这么会说话', '少来，我才没有', '逗你的啦', '嘴这么甜，有诈', '哼，算你会说'];
+var SHARE = ['今天碰到个事，挺想讲给你听', '刚看到个东西，第一反应是你', '路上看到个像你一样较真的人', '今天有件小事，想第一个告诉你', '刚才突然想到你上次说的那句'];
+var CHAIN = [
+  ['你吃了没', '刚吃完，你呢'],
+  ['在干嘛呢', '刚忙完，歇会儿'],
+  ['今天累不累', '还行，听到你说话就好点'],
+  ['想我没', '才没有…有一点吧'],
+  ['周末想去哪', '你定，我跟着走'],
+  ['今天顺利吗', '有点小波折，不过看到你消息就好'],
+  ['在忙吗', '刚空下来，正想找你'],
+  ['晚饭吃了什么', '随便对付了一口，你呢'],
+  ['怎么还没睡', '等你先开口呢'],
+  ['今天有没有想我', '有啊，忙的时候也闪了一下']
+];
+var TIRED = ['今天有点乏，可能话少点', '让我缓一会儿，先听你说', '今天电量不太够', '嗯…今天有点累', '先靠着你歇两分钟'];
+var SHY = ['其实我刚刚也在想你', '被你说得有点不好意思', '你今天怎么这么会说话', '别盯着我看啦', '嗯，听你的'];
+var MORNING = ['早呀，醒了没', '起床了没', '早，今天也要顺顺利利', '路上小心'];
+var MORNING_RE = ['刚醒，你呢', '早，正准备出门', '已经起啦，早'];
 function clockAdd(t, addMin){
   var parts = t.split(':');
   var m = parseInt(parts[0],10)*60 + parseInt(parts[1],10) + addMin;
@@ -1384,76 +1574,129 @@ function genDay(day, sched, p){
   var r = function(){return Math.random();};
   var pick = function(a){return a[Math.floor(r()*a.length)];};
   var rnd = function(a,b){return a+Math.floor(r()*(b-a+1));};
+  var used = {};
+  var pickU = function(a){
+    if(!a || !a.length) return '';
+    var pool = [], i;
+    for(i=0;i<a.length;i++) if(!used[a[i]]) pool.push(a[i]);
+    if(!pool.length) pool = a;
+    var x = pick(pool);
+    used[x] = 1;
+    return x;
+  };
+  var vibes = ['steady', 'chatty', 'clingy', 'tired', 'playful'];
+  var vibe = vibes[(day || 1) % vibes.length];
+  if(vibe === 'tired' && state.warm < 0.55) vibe = 'steady';
   var moments = [];
-  var realTopic = function(){
-    if(p.topics.length && r()<0.5) return '说到'+pick(p.topics)+'，';
-    if(p.realEvents.length && r()<0.45) return '想起'+pick(p.realEvents).from+'…';
+  var topic = function(){
+    if(p.topics && p.topics.length && r()<0.55) return '说到'+pickU(p.topics)+'，';
+    if(p.realEvents && p.realEvents.length && r()<0.4){
+      var evs = [];
+      for(var z=0;z<p.realEvents.length;z++) evs.push(p.realEvents[z].from);
+      return '想起'+pickU(evs)+'，';
+    }
     return '';
   };
   var tender = function(w){
-    var x = w==='A'?p.pa:p.pb;
-    if(/直球|直接/.test(x.style)) return pick(TENDER_DIRECT);
-    if(/含蓄|藏|默默/.test(x.style)) return pick(TENDER_SHY);
-    return pick(['今天过得怎么样','忙完了来找你','你吃了没']);
+    var x = (w==='A'?p.pa:p.pb) || {};
+    if(/直球|直接/.test(x.style || '')) return pickU(TENDER_DIRECT);
+    if(/含蓄|藏|默默/.test(x.style || '')) return pickU(TENDER_SHY);
+    return pickU(['今天过得怎么样','忙完了来找你','你吃了没']);
   };
   var frictionDone = false, frictionMoment = -1;
   for(var i=0;i<MOMENTS.length;i++){
     var mA = actOf(sched.A[i]), mB = actOf(sched.B[i]);
     var rec = {i:i, t:MOMENTS[i].t, name:MOMENTS[i].name, A:mA, B:mB, msgs:[], friction:false, resolved:false};
-    var add = function(who, text){
-      rec.msgs.push({who:who, text:text, time:clockAdd(MOMENTS[i].t, 1 + rec.msgs.length*3 + rnd(0,2))});
-    };
+    /* jshint loopfunc:true */
+    var add = (function(rec, base){ return function(who, text){
+      if(!text || rec.msgs.length>=9) return;
+      rec.msgs.push({who:who, text:text, time:clockAdd(base, 1 + rec.msgs.length*3 + rnd(0,2))});
+    }; })(rec, MOMENTS[i].t);
     var isSleep = (i===MOMENTS.length-1);
+    if(isSleep){
+      var lw = r()<0.5?'A':'B', lo = lw==='A'?'B':'A';
+      add(lw, pickU(ACT_TALK['说晚安睡了']));
+      add(lo, pickU(['晚安呀，做个好梦','嗯，晚安','睡吧，明天再聊']));
+      if(r()<0.5) add(lw, pickU(['明天见','梦里见～','早点闭眼']));
+      moments.push(rec); continue;
+    }
     var freeA = !mA.busy, freeB = !mB.busy;
-    var aScore = (mA.busy?0:1) + (/直球|黏|主动/.test(p.pa.style+p.pa.temper)?1:0) + (state.warm>0.6?0.5:0);
-    var bScore = (mB.busy?0:1) + (/直球|黏|主动/.test(p.pb.style+p.pb.temper)?1:0) + (state.warm>0.6?0.5:0);
-    var first = aScore>=bScore?'A':'B', second = first==='A'?'B':'A';
+    var scoreA = (freeA?1:0) + (/直球|黏|主动/.test((p.pa.style||'')+(p.pa.temper||''))?1:0) + (state.warm>0.6?0.5:0) + r()*0.9;
+    var scoreB = (freeB?1:0) + (/直球|黏|主动/.test((p.pb.style||'')+(p.pb.temper||''))?1:0) + (state.warm>0.6?0.5:0) + r()*0.9;
+    var first = scoreA>=scoreB?'A':'B', second = first==='A'?'B':'A';
     var fAct = first==='A'?mA:mB, sAct = first==='A'?mB:mA;
 
-    if(isSleep){
-      add(first, pick(ACT_TALK['说晚安睡了']));
-      add(second, pick(['晚安呀，做个好梦','嗯，晚安','睡吧，明天再聊']));
-      moments.push(rec); continue;
-    }
     var needy = null, busyWho = null;
-    if(freeA && mB.busy && /需要|不踏实|黏|慌/.test(p.pa.attach+p.pa.style)){needy='A';busyWho='B';}
-    else if(freeB && mA.busy && /需要|不踏实|黏|慌/.test(p.pb.attach+p.pb.style)){needy='B';busyWho='A';}
+    if(freeA && mB.busy && /需要|不踏实|黏|慌/.test((p.pa.attach||'')+(p.pa.style||''))){needy='A';busyWho='B';}
+    else if(freeB && mA.busy && /需要|不踏实|黏|慌/.test((p.pb.attach||'')+(p.pb.style||''))){needy='B';busyWho='A';}
     var clash = !!needy;
-    var prob = clash?0.55:(p.conflicts.length?0.12:0.05);
-    if(!frictionDone && i>=5 && r()<prob){
+    var prob = clash ? (vibe === 'clingy' ? 0.2 : 0.12) : 0.05;
+    if(!frictionDone && i>=6 && r()<prob){
       frictionDone = true; frictionMoment = i;
       rec.friction = true;
-      var cTopic = p.conflicts.length?pick(p.conflicts):'';
-      if(cTopic && r()<0.6) add(needy||first, '我又在想'+short(cTopic)+'那件事…');
-      else add(needy||first, pick(NUDGE));
-      add(busyWho||second, pick(['……','说了在忙呀','等我一下','没怎么，别多想']));
-      var nx = (needy||first)==='A'?p.pa:p.pb;
-      add(needy||first, pick(/先冷|沉默|缓/.test(nx.conflict)?COOL:OPENUP));
+      var cf = (p.conflicts && p.conflicts.length) ? pickU(p.conflicts) : '';
+      var opener = cf
+        ? pickU(['刚才那会儿'+cf+'，我心里有点闷', '我是不是又'+cf+'了…', '说不上来，就是觉得'+cf, '刚一直没等到你，又'+cf+'了'])
+        : pickU(NUDGE);
+      add(needy||first, opener);
+      add(busyWho||second, pickU(['……','说了在忙呀','等我一下','没怎么，别多想','刚真没看到']));
+      var nx = ((needy||first)==='A'?p.pa:p.pb) || {};
+      add(needy||first, pickU(/先冷|沉默|缓/.test(nx.conflict||'')?COOL:OPENUP));
+      if(r()<0.5) add(busyWho||second, pickU(ASSURE));
       moments.push(rec); continue;
     }
+
     var bothBusy = mA.busy && mB.busy;
     var bothFree = freeA && freeB;
     var evening = i>=9;
-    var count;
-    if(bothBusy) count = r()<0.45?1:0;
-    else if(bothFree) count = evening?rnd(4,7):rnd(2,4);
-    else count = r()<0.7?rnd(1,3):1;
+    var lateEvening = i>=10;
+    var count = 0;
+    if(bothBusy) count = r() < (vibe==='tired'?0.2:0.4) ? 1 : 0;
+    else if(bothFree){
+      if(evening) count = rnd(4,7) + (vibe==='chatty'?2:0) - (vibe==='tired'?2:0);
+      else count = rnd(2,4) + (vibe==='chatty'?1:0);
+    } else count = r() < (vibe==='tired'?0.55:0.72) ? rnd(1,3) : (vibe==='chatty'?2:1);
+    if(count<0) count = 0;
+    if(count>9) count = 9;
+    var fTalk = (fAct.k==='说晚安睡了') ? null : ACT_TALK[fAct.k];
+    if(!fTalk) fTalk = [fAct.busy ? ('还在'+fAct.k+'，晚点细说') : ('正在'+fAct.k+'，一边弄一边聊')];
+    var sTalk = (sAct.k==='说晚安睡了') ? null : ACT_TALK[sAct.k];
+    if(!sTalk) sTalk = [sAct.busy ? ('还在'+sAct.k+'，等我') : ('我在'+sAct.k+'，你说')];
     if(count===0){ moments.push(rec); continue; }
 
-    var fTalk = ACT_TALK[fAct.k] || [fAct.par];
-    if(evening && bothFree && r()<0.5) add(first, realTopic()+tender(first));
-    else add(first, pick(fTalk));
-    var sTalk = ACT_TALK[sAct.k] || ['嗯嗯','在呢'];
-    if(sAct.busy) add(second, pick(REPLY_BUSY.concat(sTalk.slice(0,1))));
-    else add(second, pick(sTalk.concat(SOFT)));
-    for(var k=2;k<count;k++){
-      var w = (k%2===0)?first:second;
-      var act = w==='A'?mA:mB;
-      var pool = (ACT_TALK[act.k]||[]).concat(SOFT);
-      if(act.busy) pool = REPLY_BUSY.concat(pool.slice(0,1));
-      var line = pick(pool);
-      if(k===2 && evening && bothFree && p.realEvents.length && r()<0.4) line = realTopic()+line;
-      if(k===count-1 && evening && bothFree && !isSleep && p.unsaid.length && r()<0.12) line = '（有句话一直想说：'+short(pick(p.unsaid))+'）';
+    var mr = r();
+    if(bothFree && count>=4 && mr<0.35){
+      var ch = pick(CHAIN);
+      add(first, ch[0]); add(second, ch[1]);
+    } else if(vibe==='chatty' && mr<0.5){
+      add(first, i<=1 ? pickU(MORNING) : pickU(CHECKIN));
+      add(second, i<=1 ? pickU(MORNING_RE) : pickU(REPLY_SOFT));
+    } else if(bothFree && evening && mr<0.55){
+      add(first, topic()+tender(first));
+    } else if(evening && bothFree && r()<0.3){
+      add(first, pickU(SHARE));
+    } else add(first, pickU(fTalk));
+
+    if(rec.msgs.length < count){
+      if(sAct.busy) add(second, pickU(REPLY_BUSY.concat(sTalk.slice(0,1))));
+      else if(vibe==='playful' && r()<0.35) add(second, pickU(TEASE));
+      else if(vibe==='tired' && r()<0.3) add(second, pickU(TIRED));
+      else add(second, pickU(sTalk.concat(SOFT)));
+    }
+    for(var k=rec.msgs.length;k<count;k++){
+      var w = (r()<0.22 && rec.msgs.length) ? rec.msgs[rec.msgs.length-1].who : ((rec.msgs.length%2===0)?first:second);
+      var actW = w==='A'?mA:mB;
+      var pool = (actW.k!=='说晚安睡了' && ACT_TALK[actW.k]) ? ACT_TALK[actW.k].slice() : [actW.busy ? ('还在'+actW.k+'，等一下') : ('在'+actW.k+'，你说')];
+      if(actW.busy) pool = REPLY_BUSY.concat(pool.slice(0,1));
+      else {
+        if(vibe==='playful') pool = pool.concat(TEASE);
+        if(vibe==='clingy') pool = pool.concat(TENDER_SHY, TENDER_DIRECT, SHY);
+        if(vibe==='tired') pool = pool.concat(TIRED);
+        pool = pool.concat(SOFT, REPLY_SOFT);
+      }
+      var line = pickU(pool);
+      if(k===rec.msgs.length-1 && evening && bothFree && r()<0.35) line = topic()+line;
+      if(evening && bothFree && lateEvening && r()<0.2) line = pickU(SHY);
       add(w, line);
     }
     moments.push(rec);
@@ -1507,22 +1750,35 @@ function applyRelay(code){
   var o = decRelay(code);
   if(!o || !o.s || !o.s.A || !o.s.B || !o.m) return false;
   var day = o.d || 1;
+  var dict = relayDict();
+  var sA = [], sB = [], i;
+  for(i=0;i<MOMENTS.length;i++){
+    sA.push(schedDecode(o.s.A[i]));
+    sB.push(schedDecode(o.s.B[i]));
+  }
+  var sc = {A: sA, B: sB};
   var moments = [];
-  for(var i=0;i<MOMENTS.length;i++){
-    var mA = actOf(o.s.A[i]), mB = actOf(o.s.B[i]);
+  for(i=0;i<MOMENTS.length;i++){
+    var mA = actOf(sc.A[i]), mB = actOf(sc.B[i]);
     var arr = o.m[i] || [], msgs = [];
     for(var j=0;j<arr.length;j++){
       var x = arr[j];
-      msgs.push({who:x[0], text:x[1], time:x[2], ins:x[3] || ''});
+      var who = (x[0]===0 || x[0]==='A') ? 'A' : 'B';
+      var tx = x[1];
+      if(typeof tx === 'number') tx = (dict[tx] !== undefined ? dict[tx] : '');
+      var ins = '';
+      if(x[3]===1 || x[3]==='A') ins='A';
+      else if(x[3]===2 || x[3]==='B') ins='B';
+      msgs.push({who:who, text:String(tx==null?'':tx), time:(typeof x[2]==='number' ? timeText(x[2]) : String(x[2]==null?'':x[2])), ins:ins});
     }
     moments.push({
       i:i, t:MOMENTS[i].t, name:MOMENTS[i].name, A:mA, B:mB, msgs:msgs,
       friction:(o.f && i===o.fm) ? true : false, resolved:!!o.r
     });
   }
-  state.sched = o.s;
+  state.sched = sc;
   state.hist[day] = {
-    moments:moments, sched:o.s, friction:!!o.f, frictionMoment:o.fm,
+    moments:moments, sched:sc, friction:!!o.f, frictionMoment:o.fm,
     resolved:!!o.r, warm:typeof o.w==='number' ? o.w : state.warm
   };
   state.warm = state.hist[day].warm;
@@ -1530,7 +1786,21 @@ function applyRelay(code){
   state.day = day;
   state.insView = (o.by === 'A') ? 'B' : 'A';
   state.curMoment = nowMoment();
+  var hadOwn = answered('A') >= Math.ceil(TOTAL * 0.6) || answered('B') >= Math.ceil(TOTAL * 0.6);
+  if(!hadOwn){
+    state.mode = 'relay';
+    state.who = 'A';
+  }
+  if(o.an){
+    state.cmp = o.an;
+    state.an = expandAnalysis(o.an);
+    state.prof = profFromAnalysis(state.an);
+  } else if(!state.prof || !state.an){
+    state.prof = profFromAnalysis(state.an || null);
+  }
   save();
+  try { history.replaceState(null, '', baseURL()); } catch(e) {}
+  showBanner();
   showPhase('chat');
   renderSched();
   renderInsert();
@@ -1620,18 +1890,45 @@ function renderSched(){
     var box = document.getElementById(w==='A'?'schedA':'schedB');
     box.innerHTML = '';
     for(var i=0;i<MOMENTS.length;i++){
-      var row = document.createElement('div'); row.className='srow';
-      var lab = document.createElement('span'); lab.className='st'; lab.textContent=MOMENTS[i].t;
-      var sel = document.createElement('select');
-      for(var a=0;a<ACTS.length;a++){
-        var op = document.createElement('option');
-        op.value = ACTS[a].k; op.textContent = ACTS[a].k;
-        if(s[w][i]===ACTS[a].k) op.selected = true;
-        sel.appendChild(op);
-      }
-      sel.onchange = function(who, idx){ return function(){ state.sched[who][idx]=this.value; save(); }; }(w,i);
-      row.appendChild(lab); row.appendChild(sel);
-      box.appendChild(row);
+      (function(who, idx, val){
+        var row = document.createElement('div'); row.className='srow';
+        var lab = document.createElement('span'); lab.className='st'; lab.textContent=MOMENTS[idx].t;
+        var sel = document.createElement('select');
+        var preset = false;
+        for(var a=0;a<ACTS.length;a++){
+          var op = document.createElement('option');
+          op.value = ACTS[a].k; op.textContent = ACTS[a].k;
+          if(val === ACTS[a].k){ op.selected = true; preset = true; }
+          sel.appendChild(op);
+        }
+        var cop = document.createElement('option');
+        cop.value = '__custom__'; cop.textContent = '✎ 自己写…';
+        sel.appendChild(cop);
+        var inp = document.createElement('input');
+        inp.className='cus'; inp.type='text'; inp.maxLength=18;
+        inp.placeholder='这一刻在干嘛，自己写';
+        inp.value = preset ? '' : (val || '');
+        if(!preset){ cop.selected = true; row.className='srow custom'; }
+        sel.onchange = function(){
+          if(sel.value === '__custom__'){
+            row.className='srow custom';
+            if(!inp.value) inp.value='自己安排';
+            state.sched[who][idx] = inp.value.trim() || '自己安排';
+            try{ inp.focus(); }catch(e){}
+          } else {
+            row.className='srow';
+            state.sched[who][idx] = sel.value;
+          }
+          save();
+        };
+        inp.oninput = function(){
+          var t = inp.value.trim();
+          state.sched[who][idx] = t || '自己安排';
+          save();
+        };
+        row.appendChild(lab); row.appendChild(sel); row.appendChild(inp);
+        box.appendChild(row);
+      })(w, i, (s && s[w] && s[w][i]) ? s[w][i] : '');
     }
   });
 }
@@ -1690,11 +1987,15 @@ function enterChat(){
 
 // ---------- 事件绑定 ----------
 document.getElementById('goBtn').onclick = function () {
-  if (answered('B') < Math.ceil(TOTAL * .6)) {
-    alert('小丁这份至少填 6 成，才能采纳成档案哦～');
+  if (answered('A') < Math.ceil(TOTAL * .6)) {
+    alert('先填完你自己（小贺）这份哦～');
     return;
   }
-  state.prof = buildProfile(state.A, state.B);
+  if (answered('B') < Math.ceil(TOTAL * .6)) {
+    alert('小丁这份至少填 6 成，才能一起分析哦～');
+    return;
+  }
+  buildProfile(state.A, state.B);
   showBanner();
   renderAdopt();
   showPhase('adopt');
@@ -1744,10 +2045,11 @@ Array.prototype.forEach.call(document.querySelectorAll('.ivbtn'), function(b){
 document.getElementById('insGo').onclick = insertLine;
 document.getElementById('relayGen').onclick = function(){
   var code = encRelay();
+  if(!code){ alert('先进入一天的时刻流，再生成链接～'); return; }
   document.getElementById('relayLink').value = baseURL() + '#c=' + code;
   document.getElementById('relayCode').value = code;
   document.getElementById('relayBox').classList.add('on');
-  document.getElementById('relayBox').scrollIntoView({behavior:'smooth',block:'center'});
+  try{ document.getElementById('relayLink').scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){}
 };
 document.getElementById('relayInGo').onclick = function(){
   var v = document.getElementById('relayIn').value.trim();
@@ -1780,12 +2082,6 @@ document.getElementById('lcCopy').onclick = function () {
 };
 document.getElementById('lcCodeCopy').onclick = function () {
   return copyField(document.getElementById('lcCode'), document.getElementById('lcCodeCopy'), '复制分享码');
-};
-document.getElementById('blCopy').onclick = function () {
-  return copyField(document.getElementById('blInput'), document.getElementById('blCopy'), '复制链接');
-};
-document.getElementById('blCodeCopy').onclick = function () {
-  return copyField(document.getElementById('blCode'), document.getElementById('blCodeCopy'), '复制分享码');
 };
 document.getElementById('dingCodeGo').onclick = function () {
   var v = document.getElementById('dingCodeInput').value.trim();
@@ -1868,6 +2164,7 @@ document.getElementById('resetBtn').onclick = function () {
 
 // ---------- 启动 ----------
 try {
+  initFromHash();
   showBanner();
   if (pendingRelay) {
     if(!applyRelay(pendingRelay)){ showPhase('collect'); render(); }
